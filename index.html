@@ -3,26 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TitusSeed - English 1</title>
+  <title>TitusSeed - Aprende Inglés</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 700px; margin: 20px auto; padding: 15px; background: #f4f6f9; color: #222; }
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 20px auto; padding: 15px; background: #f4f6f9; color: #222; }
     h1 { text-align: center; color: #1d4ed8; margin-bottom: 4px; }
-    .subtitulo { text-align: center; color: #555; margin-top: 0; margin-bottom: 20px; font-size: 14px; }
+    .subtitulo { text-align: center; color: #555; margin-top: 0; margin-bottom: 18px; font-size: 14px; }
+
+    /* Menú principal de Seeds */
+    .seeds-menu { display: flex; gap: 10px; justify-content: center; margin-bottom: 14px; flex-wrap: wrap; }
+    .seed-btn {
+      padding: 10px 20px;
+      border: 2px solid #1d4ed8;
+      border-radius: 20px;
+      cursor: pointer;
+      background: white;
+      color: #1d4ed8;
+      font-weight: bold;
+      font-size: 15px;
+    }
+    .seed-btn.active { background: #1d4ed8; color: white; }
+
+    /* Submenú de lecciones dentro de cada Seed */
     .menu { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
     button { padding: 10px 14px; border: none; border-radius: 6px; cursor: pointer; background: #e2e8f0; font-size: 14px; }
-    button.active { background: #1d4ed8; color: white; }
+    button.active { background: #2563eb; color: white; }
+
     .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 15px; }
     .word { font-size: 22px; font-weight: bold; }
     .traduccion { color: #555; margin-bottom: 10px; }
-    .frase-input { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 18px; margin: 12px 0; }
-    .frase-input input {
-      padding: 6px 10px;
-      font-size: 16px;
+    .oracion-completa {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      font-size: 17px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
-      min-width: 150px;
+      margin: 10px 0;
     }
-    .audio-btn { background: #0ea5e9; color: white; margin-top: 8px; }
+    .audio-btn { background: #0ea5e9; color: white; margin-top: 6px; }
     .option { display: block; width: 100%; text-align: left; margin-top: 8px; background: #f1f5f9; }
     .ok { color: #15803d; font-weight: bold; }
     .bad { color: #b91c1c; font-weight: bold; }
@@ -31,119 +49,158 @@
 </head>
 <body>
   <h1>TitusSeed</h1>
-  <p class="subtitulo">English 1 · Empieza desde cero y haz crecer tu inglés</p>
+  <p class="subtitulo" id="subtitulo">Empieza desde cero y haz crecer tu inglés</p>
+
+  <!-- Selector de Seed1, Seed2, Seed3 -->
+  <div class="seeds-menu" id="seedsMenu"></div>
+
+  <!-- Submenú de lecciones del Seed seleccionado -->
   <div class="menu" id="menu"></div>
+
+  <!-- Contenido de la lección -->
   <div id="contenido"></div>
 
   <script>
-    const lecciones = [
+    const curso = [
       {
-        titulo: "1. Introducción",
-        tarjetas: [
+        nombre: "Seed1",
+        descripcion: "Seed1 · Bases del inglés desde cero",
+        lecciones: [
           {
-            id: "intro_nombre",
-            en: "My name is...",
-            es: "Mi nombre es...",
-            prefijo: "My name is",
-            sufijo: ".",
-            placeholder: "tu nombre"
+            titulo: "1. Introducción",
+            tarjetas: [
+              {
+                id: "intro_nombre",
+                en: "My name is...",
+                es: "Mi nombre es...",
+                placeholder: "Escribe toda la oración: My name is..."
+              },
+              {
+                id: "intro_edad",
+                en: "I am ... years old",
+                es: "Tengo ... años",
+                placeholder: "Escribe toda la oración: I am ... years old."
+              },
+              {
+                id: "intro_vivo",
+                en: "I live in...",
+                es: "Yo vivo en...",
+                placeholder: "Escribe toda la oración: I live in..."
+              },
+              {
+                id: "intro_trabajo",
+                en: "I work at / as...",
+                es: "Trabajo en...",
+                placeholder: "Escribe toda la oración: I work at / as..."
+              },
+              {
+                id: "intro_hobby",
+                en: "My favorite hobby is...",
+                es: "Mi hobby fav es...",
+                placeholder: "Escribe toda la oración: My favorite hobby is..."
+              }
+            ],
+            quiz: {
+              pregunta: "¿Cómo dices 'Yo vivo en...' en inglés?",
+              opciones: ["My name is...", "I live in...", "I am ... years old"],
+              correcta: "I live in..."
+            }
           },
           {
-            id: "intro_edad",
-            en: "I am ... years old",
-            es: "Tengo ... años",
-            prefijo: "I am",
-            sufijo: "years old.",
-            placeholder: "tu edad (ej. 25)"
+            titulo: "2. Hobbies",
+            tarjetas: [
+              { en: "Read books", es: "Leer libros", ej: "I like to read books." },
+              { en: "Listen to music", es: "Escuchar música", ej: "She likes to listen to music." },
+              { en: "Watch movies", es: "Ver películas", ej: "We watch movies on weekends." },
+              { en: "Play soccer", es: "Jugar fútbol", ej: "They play soccer in the park." }
+            ],
+            quiz: {
+              pregunta: "¿Qué significa 'Watch movies'?",
+              opciones: ["Escuchar música", "Ver películas", "Leer libros"],
+              correcta: "Ver películas"
+            }
           },
           {
-            id: "intro_vivo",
-            en: "I live in...",
-            es: "Yo vivo en...",
-            prefijo: "I live in",
-            sufijo: ".",
-            placeholder: "tu ciudad o país"
+            titulo: "3. Familia",
+            tarjetas: [
+              { en: "Mother", es: "Madre", ej: "My mother is kind." },
+              { en: "Father", es: "Padre", ej: "My father works hard." },
+              { en: "Brother", es: "Hermano", ej: "I have one brother." },
+              { en: "Sister", es: "Hermana", ej: "My sister is a student." }
+            ],
+            quiz: {
+              pregunta: "¿Qué significa 'Brother'?",
+              opciones: ["Primo", "Hermano", "Tío"],
+              correcta: "Hermano"
+            }
           },
           {
-            id: "intro_trabajo",
-            en: "I work at / as...",
-            es: "Trabajo en...",
-            prefijo: "I work at",
-            sufijo: ".",
-            placeholder: "tu lugar de trabajo"
+            titulo: "4. Colores",
+            tarjetas: [
+              { en: "Red", es: "Rojo", ej: "The apple is red." },
+              { en: "Blue", es: "Azul", ej: "The sky is blue." },
+              { en: "Green", es: "Verde", ej: "The grass is green." },
+              { en: "Yellow", es: "Amarillo", ej: "The sun is yellow." }
+            ],
+            quiz: {
+              pregunta: "¿Cómo se dice 'Azul' en inglés?",
+              opciones: ["Red", "Blue", "Yellow"],
+              correcta: "Blue"
+            }
           },
           {
-            id: "intro_hobby",
-            en: "My favorite hobby is...",
-            es: "Mi hobby fav es...",
-            prefijo: "My favorite hobby is",
-            sufijo: ".",
-            placeholder: "tu hobby (ej. reading)"
+            titulo: "5. Números",
+            tarjetas: [
+              { en: "One (1)", es: "Uno", ej: "I have one phone." },
+              { en: "Two (2)", es: "Dos", ej: "She has two cats." },
+              { en: "Five (5)", es: "Cinco", ej: "Five days a week." },
+              { en: "Ten (10)", es: "Diez", ej: "There are ten students." }
+            ],
+            quiz: {
+              pregunta: "¿Cómo se escribe el número 5 en inglés?",
+              opciones: ["Ten", "Five", "Two"],
+              correcta: "Five"
+            }
           }
-        ],
-        quiz: {
-          pregunta: "¿Cómo dices 'Yo vivo en...' en inglés?",
-          opciones: ["My name is...", "I live in...", "I am ... years old"],
-          correcta: "I live in..."
-        }
+        ]
       },
       {
-        titulo: "2. Hobbies",
-        tarjetas: [
-          { en: "Read books", es: "Leer libros", ej: "I like to read books." },
-          { en: "Listen to music", es: "Escuchar música", ej: "She likes to listen to music." },
-          { en: "Watch movies", es: "Ver películas", ej: "We watch movies on weekends." },
-          { en: "Play soccer", es: "Jugar fútbol", ej: "They play soccer in the park." }
-        ],
-        quiz: {
-          pregunta: "¿Qué significa 'Watch movies'?",
-          opciones: ["Escuchar música", "Ver películas", "Leer libros"],
-          correcta: "Ver películas"
-        }
+        nombre: "Seed2",
+        descripcion: "Seed2 · Estructuras cotidianas (próximamente)",
+        lecciones: [
+          {
+            titulo: "1. Verbo To Be",
+            tarjetas: [
+              { en: "I am / You are / She is", es: "Próximamente agregaremos ejercicios aquí.", ej: "I am learning English." }
+            ],
+            quiz: {
+              pregunta: "Completa: She ___ happy.",
+              opciones: ["am", "is", "are"],
+              correcta: "is"
+            }
+          }
+        ]
       },
       {
-        titulo: "3. Familia",
-        tarjetas: [
-          { en: "Mother", es: "Madre", ej: "My mother is kind." },
-          { en: "Father", es: "Padre", ej: "My father works hard." },
-          { en: "Brother", es: "Hermano", ej: "I have one brother." },
-          { en: "Sister", es: "Hermana", ej: "My sister is a student." }
-        ],
-        quiz: {
-          pregunta: "¿Qué significa 'Brother'?",
-          opciones: ["Primo", "Hermano", "Tío"],
-          correcta: "Hermano"
-        }
-      },
-      {
-        titulo: "4. Colores",
-        tarjetas: [
-          { en: "Red", es: "Rojo", ej: "The apple is red." },
-          { en: "Blue", es: "Azul", ej: "The sky is blue." },
-          { en: "Green", es: "Verde", ej: "The grass is green." },
-          { en: "Yellow", es: "Amarillo", ej: "The sun is yellow." }
-        ],
-        quiz: {
-          pregunta: "¿Cómo se dice 'Azul' en inglés?",
-          opciones: ["Red", "Blue", "Yellow"],
-          correcta: "Blue"
-        }
-      },
-      {
-        titulo: "5. Números",
-        tarjetas: [
-          { en: "One (1)", es: "Uno", ej: "I have one phone." },
-          { en: "Two (2)", es: "Dos", ej: "She has two cats." },
-          { en: "Five (5)", es: "Cinco", ej: "Five days a week." },
-          { en: "Ten (10)", es: "Diez", ej: "There are ten students." }
-        ],
-        quiz: {
-          pregunta: "¿Cómo se escribe el número 5 en inglés?",
-          opciones: ["Ten", "Five", "Two"],
-          correcta: "Five"
-        }
+        nombre: "Seed3",
+        descripcion: "Seed3 · Tiempos y conversación (próximamente)",
+        lecciones: [
+          {
+            titulo: "1. Rutinas diarias",
+            tarjetas: [
+              { en: "I wake up at...", es: "Próximamente agregaremos ejercicios aquí.", ej: "I wake up at 7 AM." }
+            ],
+            quiz: {
+              pregunta: "¿Qué significa 'Wake up'?",
+              opciones: ["Dormir", "Despertarse", "Desayunar"],
+              correcta: "Despertarse"
+            }
+          }
+        ]
       }
     ];
+
+    let seedActual = 0;
 
     function hablar(texto) {
       const voz = new SpeechSynthesisUtterance(texto);
@@ -160,11 +217,31 @@
       }
     }
 
-    function escucharPersonalizada(id, prefijo, sufijo) {
+    function escucharOracionCompleta(id, respaldo) {
       const input = document.getElementById("input_" + id);
-      const valor = input.value.trim();
-      const frase = valor ? `${prefijo} ${valor} ${sufijo}` : `${prefijo}...`;
-      hablar(frase);
+      const texto = input.value.trim() || respaldo;
+      hablar(texto);
+    }
+
+    function seleccionarSeed(index) {
+      seedActual = index;
+      document.querySelectorAll(".seed-btn").forEach((b, i) => {
+        b.classList.toggle("active", i === index);
+      });
+
+      const seed = curso[index];
+      document.getElementById("subtitulo").textContent = seed.descripcion;
+
+      const menu = document.getElementById("menu");
+      menu.innerHTML = "";
+      seed.lecciones.forEach((l, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = l.titulo;
+        btn.onclick = () => mostrarLeccion(i);
+        menu.appendChild(btn);
+      });
+
+      mostrarLeccion(0);
     }
 
     function mostrarLeccion(index) {
@@ -172,26 +249,23 @@
         b.classList.toggle("active", i === index);
       });
 
-      const lec = lecciones[index];
+      const lec = curso[seedActual].lecciones[index];
       let html = lec.tarjetas.map(t => {
-        if (t.prefijo) {
+        if (t.id) {
           const valorGuardado = localStorage.getItem("titusseed_" + t.id) || "";
           return `
             <div class="card">
               <div class="word">${t.en}</div>
               <div class="traduccion">${t.es}</div>
-              <div class="frase-input">
-                <span>${t.prefijo}</span>
-                <input
-                  type="text"
-                  id="input_${t.id}"
-                  value="${valorGuardado}"
-                  placeholder="${t.placeholder}"
-                  oninput="guardarYActualizar('${t.id}', this.value)"
-                />
-                <span>${t.sufijo}</span>
-              </div>
-              <button class="audio-btn" onclick="escucharPersonalizada('${t.id}', '${t.prefijo}', '${t.sufijo}')">
+              <input
+                type="text"
+                class="oracion-completa"
+                id="input_${t.id}"
+                value="${valorGuardado}"
+                placeholder="${t.placeholder}"
+                oninput="guardarYActualizar('${t.id}', this.value)"
+              />
+              <button class="audio-btn" onclick="escucharOracionCompleta('${t.id}', '${t.en}')">
                 Escuchar mi oración
               </button>
               <span class="guardado" id="aviso_${t.id}"></span>
@@ -232,15 +306,16 @@
       }
     }
 
-    const menu = document.getElementById("menu");
-    lecciones.forEach((l, i) => {
+    const seedsMenu = document.getElementById("seedsMenu");
+    curso.forEach((s, i) => {
       const btn = document.createElement("button");
-      btn.textContent = l.titulo;
-      btn.onclick = () => mostrarLeccion(i);
-      menu.appendChild(btn);
+      btn.className = "seed-btn";
+      btn.textContent = s.nombre;
+      btn.onclick = () => seleccionarSeed(i);
+      seedsMenu.appendChild(btn);
     });
 
-    mostrarLeccion(0);
+    seleccionarSeed(0);
   </script>
 </body>
 </html>
