@@ -1,7 +1,7 @@
 # TitusSeed
 La semilla para aprender inglés en un ambiente cómodo y conversacional. 
 
-# TitusSeed 🌱
+# TitusSeed 
 
 **TitusSeed** es tu espacio para empezar a aprender inglés desde cero, a tu propio ritmo y sin complicaciones. Aquí sembramos las primeras bases —desde presentarte, hablar de tu familia, tus hobbies, colores y números hasta construir oraciones más completas— con tarjetas interactivas, audio para escuchar y practicar, y ejercicios rápidos para ganar confianza desde el primer día.
 
