@@ -53,10 +53,26 @@
     }
     .audio-btn { background: #0ea5e9; color: white; margin-top: 6px; }
     .option { display: block; width: 100%; text-align: left; margin-top: 8px; background: #f1f5f9; }
+    .option.selected-ok { background: #dcfce7; border: 1px solid #16a34a; font-weight: bold; }
+    .option.selected-bad { background: #fee2e2; border: 1px solid #dc2626; }
     .ok { color: #15803d; font-weight: bold; }
     .bad { color: #b91c1c; font-weight: bold; }
     .guardado { font-size: 12px; color: #15803d; margin-left: 8px; }
     .quiz-item + .quiz-item { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
+
+    .puntaje-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+    }
+    .puntaje-box.unlocked {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+    }
 
     /* Cuadro de repaso completo para memorizar */
     .resumen-box {
@@ -102,10 +118,21 @@
     .nav-btn.next-seed {
       background: #16a34a;
     }
+    .nav-btn.locked-next {
+      background: #94a3b8;
+      color: #f8fafc;
+    }
     .nav-btn:disabled {
       background: #cbd5e1;
       color: #64748b;
       cursor: not-allowed;
+    }
+    .aviso-bloqueo {
+      width: 100%;
+      margin-top: 8px;
+      font-size: 13px;
+      color: #b91c1c;
+      font-weight: bold;
     }
   </style>
 </head>
@@ -126,9 +153,12 @@
   <div class="lesson-nav">
     <button class="nav-btn" id="prevBtn" onclick="navegarPaso(-1)">← Previous</button>
     <button class="nav-btn" id="nextBtn" onclick="navegarPaso(1)">Next →</button>
+    <div class="aviso-bloqueo" id="avisoBloqueo"></div>
   </div>
 
   <script>
+    const MINIMO_CORRECTAS = 3;
+
     const curso = [
       {
         nombre: "Seed1",
@@ -162,11 +192,28 @@
                 placeholder: "Write the full sentence: I work at / as..."
               }
             ],
-            quiz: {
-              pregunta: "How do you say 'Vivo en...' in English?",
-              opciones: ["My name is...", "I live in...", "I am ... years old"],
-              correcta: "I live in..."
-            }
+            quizzes: [
+              {
+                pregunta: "1. How do you say 'Vivo en...' in English?",
+                opciones: ["My name is...", "I live in...", "I am ... years old"],
+                correcta: "I live in..."
+              },
+              {
+                pregunta: "2. How do you say 'Mi nombre es...' in English?",
+                opciones: ["My name is...", "I work at...", "I live in..."],
+                correcta: "My name is..."
+              },
+              {
+                pregunta: "3. How do you say 'Tengo ... años' in English?",
+                opciones: ["My name is...", "I am ... years old", "I work as..."],
+                correcta: "I am ... years old"
+              },
+              {
+                pregunta: "4. How do you say 'Trabajo en / como...' in English?",
+                opciones: ["I work at / as...", "I live in...", "I am ... years old"],
+                correcta: "I work at / as..."
+              }
+            ]
           },
           {
             titulo: "2. Hobbies",
@@ -180,11 +227,28 @@
               { en: "Watching movies", es: "Ver películas", ej: "I enjoy watching movies on weekends." },
               { en: "Playing soccer", es: "Jugar fútbol", ej: "I like playing soccer in the park." }
             ],
-            quiz: {
-              pregunta: "Complete: I enjoy ___ movies on weekends.",
-              opciones: ["watch", "watching", "watches"],
-              correcta: "watching"
-            }
+            quizzes: [
+              {
+                pregunta: "1. Complete: I enjoy ___ movies on weekends.",
+                opciones: ["watch", "watching", "watches"],
+                correcta: "watching"
+              },
+              {
+                pregunta: "2. Complete: I like ___ books.",
+                opciones: ["reading", "read", "reads"],
+                correcta: "reading"
+              },
+              {
+                pregunta: "3. Complete: I love ___ to music.",
+                opciones: ["listen", "listening", "listens"],
+                correcta: "listening"
+              },
+              {
+                pregunta: "4. Complete: I like ___ soccer in the park.",
+                opciones: ["play", "plays", "playing"],
+                correcta: "playing"
+              }
+            ]
           },
           {
             titulo: "3. Family",
@@ -196,22 +260,22 @@
             ],
             quizzes: [
               {
-                pregunta: "What does 'Brother' mean?",
+                pregunta: "1. What does 'Brother' mean?",
                 opciones: ["Primo", "Hermano", "Tío"],
                 correcta: "Hermano"
               },
               {
-                pregunta: "What does 'Sister' mean?",
+                pregunta: "2. What does 'Sister' mean?",
                 opciones: ["Mamá", "Tía", "Hermana"],
                 correcta: "Hermana"
               },
               {
-                pregunta: "What does 'Father' mean?",
+                pregunta: "3. What does 'Father' mean?",
                 opciones: ["Papá", "Mamá", "Tío"],
                 correcta: "Papá"
               },
               {
-                pregunta: "What does 'Mother' mean?",
+                pregunta: "4. What does 'Mother' mean?",
                 opciones: ["Abuela", "Mamá", "Papá"],
                 correcta: "Mamá"
               }
@@ -225,11 +289,28 @@
               { en: "Green", es: "Verde", ej: "The trees are green." },
               { en: "Yellow", es: "Amarillo", ej: "My coffee mug is yellow." }
             ],
-            quiz: {
-              pregunta: "How do you say 'Azul' in English?",
-              opciones: ["Red", "Blue", "Yellow"],
-              correcta: "Blue"
-            }
+            quizzes: [
+              {
+                pregunta: "1. How do you say 'Azul' in English?",
+                opciones: ["Red", "Blue", "Yellow"],
+                correcta: "Blue"
+              },
+              {
+                pregunta: "2. How do you say 'Rojo' in English?",
+                opciones: ["Red", "Green", "Blue"],
+                correcta: "Red"
+              },
+              {
+                pregunta: "3. How do you say 'Verde' in English?",
+                opciones: ["Yellow", "Green", "Blue"],
+                correcta: "Green"
+              },
+              {
+                pregunta: "4. How do you say 'Amarillo' in English?",
+                opciones: ["Red", "Blue", "Yellow"],
+                correcta: "Yellow"
+              }
+            ]
           },
           {
             titulo: "5. Numbers",
@@ -239,11 +320,28 @@
               { en: "Five (5)", es: "Cinco", ej: "I study five days a week." },
               { en: "Ten (10)", es: "Diez", ej: "I read ten pages a night." }
             ],
-            quiz: {
-              pregunta: "How do you write the number 5 in English?",
-              opciones: ["Ten", "Five", "Two"],
-              correcta: "Five"
-            }
+            quizzes: [
+              {
+                pregunta: "1. How do you write the number 5 in English?",
+                opciones: ["Ten", "Five", "Two"],
+                correcta: "Five"
+              },
+              {
+                pregunta: "2. How do you write the number 1 in English?",
+                opciones: ["One", "Two", "Ten"],
+                correcta: "One"
+              },
+              {
+                pregunta: "3. How do you write the number 2 in English?",
+                opciones: ["Five", "Two", "One"],
+                correcta: "Two"
+              },
+              {
+                pregunta: "4. How do you write the number 10 in English?",
+                opciones: ["Ten", "Five", "One"],
+                correcta: "Ten"
+              }
+            ]
           }
         ]
       },
@@ -267,11 +365,28 @@
                 placeholder: "Write the full sentence: I want to..."
               }
             ],
-            quiz: {
-              pregunta: "Complete: I ___ ready to practice more.",
-              opciones: ["am", "is", "are"],
-              correcta: "am"
-            }
+            quizzes: [
+              {
+                pregunta: "1. Complete: I ___ ready to practice more.",
+                opciones: ["am", "is", "are"],
+                correcta: "am"
+              },
+              {
+                pregunta: "2. How do you say 'Todos los días yo...'?",
+                opciones: ["Every day I...", "I want to...", "I am..."],
+                correcta: "Every day I..."
+              },
+              {
+                pregunta: "3. How do you say 'Yo quiero...'?",
+                opciones: ["I am...", "I want to...", "Every day I..."],
+                correcta: "I want to..."
+              },
+              {
+                pregunta: "4. Complete: I ___ learning English.",
+                opciones: ["am", "is", "are"],
+                correcta: "am"
+              }
+            ]
           },
           {
             titulo: "2. Hobbies",
@@ -283,44 +398,112 @@
               { en: "Cooking dinner", es: "Cocinar la cena", ej: "I enjoy cooking dinner at home." },
               { en: "Walking outside", es: "Caminar afuera", ej: "I like walking outside in the morning." }
             ],
-            quiz: {
-              pregunta: "Complete: I love ___ music.",
-              opciones: ["listen", "listening", "listens"],
-              correcta: "listening"
-            }
+            quizzes: [
+              {
+                pregunta: "1. Complete: I love ___ music.",
+                opciones: ["listen", "listening", "listens"],
+                correcta: "listening"
+              },
+              {
+                pregunta: "2. Complete: I enjoy ___ dinner at home.",
+                opciones: ["cook", "cooking", "cooks"],
+                correcta: "cooking"
+              },
+              {
+                pregunta: "3. Complete: I like ___ outside in the morning.",
+                opciones: ["walking", "walk", "walks"],
+                correcta: "walking"
+              },
+              {
+                pregunta: "4. What does 'Cooking dinner' mean?",
+                opciones: ["Cocinar la cena", "Ver películas", "Leer libros"],
+                correcta: "Cocinar la cena"
+              }
+            ]
           },
           {
             titulo: "3. Family",
             tarjetas: [
               { en: "My family", es: "Mi familia", ej: "I spend time with my family on weekends." }
             ],
-            quiz: {
-              pregunta: "How do you say 'Mi familia' in English?",
-              opciones: ["My family", "My friend", "My house"],
-              correcta: "My family"
-            }
+            quizzes: [
+              {
+                pregunta: "1. How do you say 'Mi familia' in English?",
+                opciones: ["My family", "My friend", "My house"],
+                correcta: "My family"
+              },
+              {
+                pregunta: "2. Complete: I spend time with my ___ on weekends.",
+                opciones: ["family", "book", "car"],
+                correcta: "family"
+              },
+              {
+                pregunta: "3. What does 'Brother' mean?",
+                opciones: ["Hermano", "Hermana", "Mamá"],
+                correcta: "Hermano"
+              },
+              {
+                pregunta: "4. What does 'Sister' mean?",
+                opciones: ["Papá", "Hermana", "Hermano"],
+                correcta: "Hermana"
+              }
+            ]
           },
           {
             titulo: "4. Colors",
             tarjetas: [
               { en: "Black and white", es: "Blanco y negro", ej: "I have black and white shoes." }
             ],
-            quiz: {
-              pregunta: "What color is 'Green'?",
-              opciones: ["Verde", "Azul", "Amarillo"],
-              correcta: "Verde"
-            }
+            quizzes: [
+              {
+                pregunta: "1. What color is 'Green'?",
+                opciones: ["Verde", "Azul", "Amarillo"],
+                correcta: "Verde"
+              },
+              {
+                pregunta: "2. What does 'Black and white' mean?",
+                opciones: ["Blanco y negro", "Rojo y azul", "Verde y café"],
+                correcta: "Blanco y negro"
+              },
+              {
+                pregunta: "3. How do you say 'Azul' in English?",
+                opciones: ["Blue", "Red", "Green"],
+                correcta: "Blue"
+              },
+              {
+                pregunta: "4. How do you say 'Amarillo' in English?",
+                opciones: ["Yellow", "Blue", "Red"],
+                correcta: "Yellow"
+              }
+            ]
           },
           {
             titulo: "5. Numbers",
             tarjetas: [
               { en: "Twenty (20)", es: "Veinte", ej: "I practice English twenty minutes a day." }
             ],
-            quiz: {
-              pregunta: "What number is 'Twenty'?",
-              opciones: ["12", "20", "30"],
-              correcta: "20"
-            }
+            quizzes: [
+              {
+                pregunta: "1. What number is 'Twenty'?",
+                opciones: ["12", "20", "30"],
+                correcta: "20"
+              },
+              {
+                pregunta: "2. How do you write 5 in English?",
+                opciones: ["Five", "Ten", "Two"],
+                correcta: "Five"
+              },
+              {
+                pregunta: "3. How do you write 10 in English?",
+                opciones: ["One", "Five", "Ten"],
+                correcta: "Ten"
+              },
+              {
+                pregunta: "4. How do you write 2 in English?",
+                opciones: ["Two", "Five", "Ten"],
+                correcta: "Two"
+              }
+            ]
           }
         ]
       },
@@ -338,11 +521,28 @@
                 placeholder: "Write the full sentence: This week I plan to..."
               }
             ],
-            quiz: {
-              pregunta: "What does 'Wake up' mean?",
-              opciones: ["Sleep", "Wake up", "Eat breakfast"],
-              correcta: "Wake up"
-            }
+            quizzes: [
+              {
+                pregunta: "1. What does 'Wake up' mean?",
+                opciones: ["Sleep", "Wake up", "Eat breakfast"],
+                correcta: "Wake up"
+              },
+              {
+                pregunta: "2. How do you say 'Esta semana planeo...'?",
+                opciones: ["This week I plan to...", "I live in...", "My name is..."],
+                correcta: "This week I plan to..."
+              },
+              {
+                pregunta: "3. Complete: I ___ practice every day.",
+                opciones: ["will", "is", "are"],
+                correcta: "will"
+              },
+              {
+                pregunta: "4. How do you say 'Tengo ... años'?",
+                opciones: ["I am ... years old", "I work at...", "My name is..."],
+                correcta: "I am ... years old"
+              }
+            ]
           },
           {
             titulo: "2. Hobbies",
@@ -353,44 +553,112 @@
             tarjetas: [
               { en: "Learning new phrases", es: "Aprender frases nuevas", ej: "I enjoy learning new phrases every day." }
             ],
-            quiz: {
-              pregunta: "Complete: I enjoy ___ new phrases.",
-              opciones: ["learn", "learning", "learns"],
-              correcta: "learning"
-            }
+            quizzes: [
+              {
+                pregunta: "1. Complete: I enjoy ___ new phrases.",
+                opciones: ["learn", "learning", "learns"],
+                correcta: "learning"
+              },
+              {
+                pregunta: "2. Complete: I like ___ books.",
+                opciones: ["reading", "read", "reads"],
+                correcta: "reading"
+              },
+              {
+                pregunta: "3. Complete: I love ___ movies.",
+                opciones: ["watch", "watching", "watches"],
+                correcta: "watching"
+              },
+              {
+                pregunta: "4. What does 'Learning new phrases' mean?",
+                opciones: ["Aprender frases nuevas", "Jugar fútbol", "Cocinar la cena"],
+                correcta: "Aprender frases nuevas"
+              }
+            ]
           },
           {
             titulo: "3. Family",
             tarjetas: [
               { en: "Calling my family", es: "Llamar a mi familia", ej: "I like calling my family in the evening." }
             ],
-            quiz: {
-              pregunta: "How do you say 'Madre' in English?",
-              opciones: ["Mother", "Father", "Sister"],
-              correcta: "Mother"
-            }
+            quizzes: [
+              {
+                pregunta: "1. How do you say 'Madre' in English?",
+                opciones: ["Mother", "Father", "Sister"],
+                correcta: "Mother"
+              },
+              {
+                pregunta: "2. How do you say 'Padre' in English?",
+                opciones: ["Brother", "Father", "Mother"],
+                correcta: "Father"
+              },
+              {
+                pregunta: "3. How do you say 'Hermano' in English?",
+                opciones: ["Brother", "Sister", "Father"],
+                correcta: "Brother"
+              },
+              {
+                pregunta: "4. How do you say 'Hermana' in English?",
+                opciones: ["Sister", "Mother", "Brother"],
+                correcta: "Sister"
+              }
+            ]
           },
           {
             titulo: "4. Colors",
             tarjetas: [
               { en: "Favorite color", es: "Color favorito", ej: "I choose blue as my favorite color." }
             ],
-            quiz: {
-              pregunta: "How do you say 'Rojo' in English?",
-              opciones: ["Red", "Green", "Blue"],
-              correcta: "Red"
-            }
+            quizzes: [
+              {
+                pregunta: "1. How do you say 'Rojo' in English?",
+                opciones: ["Red", "Green", "Blue"],
+                correcta: "Red"
+              },
+              {
+                pregunta: "2. How do you say 'Azul' in English?",
+                opciones: ["Yellow", "Blue", "Red"],
+                correcta: "Blue"
+              },
+              {
+                pregunta: "3. How do you say 'Verde' in English?",
+                opciones: ["Green", "Red", "Yellow"],
+                correcta: "Green"
+              },
+              {
+                pregunta: "4. How do you say 'Amarillo' in English?",
+                opciones: ["Blue", "Green", "Yellow"],
+                correcta: "Yellow"
+              }
+            ]
           },
           {
             titulo: "5. Numbers",
             tarjetas: [
               { en: "One hundred (100)", es: "Cien", ej: "I want to learn one hundred new words." }
             ],
-            quiz: {
-              pregunta: "What number is 'Ten'?",
-              opciones: ["5", "10", "15"],
-              correcta: "10"
-            }
+            quizzes: [
+              {
+                pregunta: "1. What number is 'Ten'?",
+                opciones: ["5", "10", "15"],
+                correcta: "10"
+              },
+              {
+                pregunta: "2. What number is 'One hundred'?",
+                opciones: ["100", "20", "50"],
+                correcta: "100"
+              },
+              {
+                pregunta: "3. What number is 'Five'?",
+                opciones: ["1", "5", "2"],
+                correcta: "5"
+              },
+              {
+                pregunta: "4. What number is 'Two'?",
+                opciones: ["2", "10", "5"],
+                correcta: "2"
+              }
+            ]
           }
         ]
       }
@@ -398,6 +666,7 @@
 
     let seedActual = 0;
     let leccionActual = 0;
+    let respuestasLeccion = {};
 
     function hablar(texto) {
       speechSynthesis.cancel();
@@ -448,6 +717,52 @@
       hablar(textoCompleto);
     }
 
+    function obtenerListaQuizzes(lec) {
+      return lec.quizzes || (lec.quiz ? [lec.quiz] : []);
+    }
+
+    function contarCorrectasActuales() {
+      const lec = curso[seedActual].lecciones[leccionActual];
+      const total = obtenerListaQuizzes(lec).length;
+      let correctas = 0;
+      for (let i = 0; i < total; i++) {
+        if (respuestasLeccion[i] && respuestasLeccion[i].esCorrecta) {
+          correctas++;
+        }
+      }
+      return { correctas, total };
+    }
+
+    function puedeAvanzar() {
+      const { correctas, total } = contarCorrectasActuales();
+      if (total === 0) return true;
+      return correctas >= MINIMO_CORRECTAS;
+    }
+
+    function actualizarEstadoPuntaje() {
+      const { correctas, total } = contarCorrectasActuales();
+      const puntajeBox = document.getElementById("puntajeBox");
+      const avisoBloqueo = document.getElementById("avisoBloqueo");
+      const nextBtn = document.getElementById("nextBtn");
+
+      if (puntajeBox) {
+        const desbloqueado = correctas >= MINIMO_CORRECTAS;
+        puntajeBox.classList.toggle("unlocked", desbloqueado);
+        puntajeBox.innerHTML = desbloqueado
+          ? `<strong>Score: ${correctas} / ${total}</strong> · Great job! You reached at least ${MINIMO_CORRECTAS} correct answers and can continue.`
+          : `<strong>Score: ${correctas} / ${total}</strong> · You need at least <strong>${MINIMO_CORRECTAS} correct answers</strong> to move to the next step.`;
+      }
+
+      if (nextBtn) {
+        const esUltimoPaso = seedActual === curso.length - 1 && leccionActual === curso[seedActual].lecciones.length - 1;
+        nextBtn.classList.toggle("locked-next", !esUltimoPaso && !puedeAvanzar());
+      }
+
+      if (avisoBloqueo && puedeAvanzar()) {
+        avisoBloqueo.textContent = "";
+      }
+    }
+
     function actualizarBotonesNavegacion() {
       const prevBtn = document.getElementById("prevBtn");
       const nextBtn = document.getElementById("nextBtn");
@@ -481,12 +796,23 @@
         nextBtn.disabled = true;
         nextBtn.textContent = "Completed ✓";
       }
+
+      actualizarEstadoPuntaje();
     }
 
     function navegarPaso(direccion) {
       const leccionesActuales = curso[seedActual].lecciones;
+      const avisoBloqueo = document.getElementById("avisoBloqueo");
 
       if (direccion === 1) {
+        if (!puedeAvanzar()) {
+          const { correctas } = contarCorrectasActuales();
+          if (avisoBloqueo) {
+            avisoBloqueo.textContent = `You have ${correctas}/${MINIMO_CORRECTAS} required correct answers. Answer at least ${MINIMO_CORRECTAS} correctly to continue.`;
+          }
+          return;
+        }
+
         if (leccionActual < leccionesActuales.length - 1) {
           mostrarLeccion(leccionActual + 1);
         } else if (seedActual < curso.length - 1) {
@@ -534,7 +860,11 @@
 
     function mostrarLeccion(index) {
       leccionActual = index;
+      respuestasLeccion = {};
       localStorage.setItem("titusseed_leccion", index);
+
+      const avisoBloqueo = document.getElementById("avisoBloqueo");
+      if (avisoBloqueo) avisoBloqueo.textContent = "";
 
       document.querySelectorAll("#menu button").forEach((b, i) => {
         b.classList.toggle("active", i === index);
@@ -597,20 +927,21 @@
         `;
       }
 
-      const listaQuizzes = lec.quizzes || (lec.quiz ? [lec.quiz] : []);
+      const listaQuizzes = obtenerListaQuizzes(lec);
       if (listaQuizzes.length > 0) {
         html += `
           <div class="card">
             <h3>Quick Practice</h3>
             ${listaQuizzes.map((q, qIdx) => `
-              <div class="quiz-item">
+              <div class="quiz-item" id="quiz_item_${qIdx}">
                 <p>${q.pregunta}</p>
-                ${q.opciones.map(op => `
-                  <button class="option" onclick="revisar('${op}', '${q.correcta}', 'resultado_${qIdx}')">${op}</button>
+                ${q.opciones.map((op, opIdx) => `
+                  <button class="option" id="opt_${qIdx}_${opIdx}" onclick="revisar(${qIdx}, ${opIdx}, '${encodeURIComponent(op)}', '${encodeURIComponent(q.correcta)}')">${op}</button>
                 `).join("")}
                 <p id="resultado_${qIdx}"></p>
               </div>
             `).join("")}
+            <div class="puntaje-box" id="puntajeBox"></div>
           </div>
         `;
       }
@@ -624,14 +955,30 @@
       actualizarBotonesNavegacion();
     }
 
-    function revisar(elegida, correcta, resultadoId = "resultado_0") {
-      const res = document.getElementById(resultadoId);
-      if (!res) return;
-      if (elegida === correcta) {
+    function revisar(qIdx, opIdx, elegidaEncoded, correctaEncoded) {
+      const elegida = decodeURIComponent(elegidaEncoded);
+      const correcta = decodeURIComponent(correctaEncoded);
+      const res = document.getElementById("resultado_" + qIdx);
+      const item = document.getElementById("quiz_item_" + qIdx);
+      if (!res || !item) return;
+
+      item.querySelectorAll(".option").forEach(btn => {
+        btn.classList.remove("selected-ok", "selected-bad");
+      });
+
+      const btnElegido = document.getElementById(`opt_${qIdx}_${opIdx}`);
+      const esCorrecta = elegida === correcta;
+      respuestasLeccion[qIdx] = { elegida, esCorrecta };
+
+      if (esCorrecta) {
+        if (btnElegido) btnElegido.classList.add("selected-ok");
         res.innerHTML = `<span class="ok">Correct! Well done.</span>`;
       } else {
+        if (btnElegido) btnElegido.classList.add("selected-bad");
         res.innerHTML = `<span class="bad">Try again. The correct answer is: ${correcta}</span>`;
       }
+
+      actualizarEstadoPuntaje();
     }
 
     const seedsMenu = document.getElementById("seedsMenu");
