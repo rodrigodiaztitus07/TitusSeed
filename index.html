@@ -23,7 +23,7 @@
     }
     .seed-btn.active { background: #1d4ed8; color: white; }
 
-    /* Submenú de lecciones dentro de cada Seed */
+    /* Pestañas de lecciones */
     .menu { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
     button { padding: 10px 14px; border: none; border-radius: 6px; cursor: pointer; background: #e2e8f0; font-size: 14px; }
     button.active { background: #2563eb; color: white; }
@@ -79,6 +79,21 @@
       margin: 0 0 10px 0;
     }
 
+    /* Tarjeta de transición al final de la última lección (Numbers) */
+    .seed-advance-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 5px solid #16a34a;
+    }
+    .advance-btn {
+      background: #16a34a;
+      color: white;
+      font-weight: bold;
+      padding: 11px 18px;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+
     /* Botones de navegación inferior */
     .seed-nav {
       display: flex;
@@ -86,6 +101,7 @@
       align-items: center;
       margin-top: 24px;
       gap: 10px;
+      flex-wrap: wrap;
     }
     .nav-btn {
       padding: 12px 20px;
@@ -111,7 +127,7 @@
   <!-- Selector de Seed1, Seed2, Seed3 -->
   <div class="seeds-menu" id="seedsMenu"></div>
 
-  <!-- Submenú de lecciones del Seed seleccionado -->
+  <!-- Pestañas de lecciones -->
   <div class="menu" id="menu"></div>
 
   <!-- Contenido de la lección -->
@@ -119,8 +135,8 @@
 
   <!-- Botones de navegación entre Seeds -->
   <div class="seed-nav">
-    <button class="nav-btn" id="prevSeedBtn" onclick="cambiarSeed(-1)">Previous seed</button>
-    <button class="nav-btn" id="nextSeedBtn" onclick="cambiarSeed(1)">Next seed</button>
+    <button class="nav-btn" id="prevSeedBtn" onclick="cambiarSeed(-1)">← Previous seed</button>
+    <button class="nav-btn" id="nextSeedBtn" onclick="cambiarSeed(1)">Next seed →</button>
   </div>
 
   <script>
@@ -211,6 +227,7 @@
           },
           {
             titulo: "5. Numbers",
+            cambiaSeedAlTerminar: true,
             tarjetas: [
               { en: "One (1)", es: "Uno", ej: "I have one phone." },
               { en: "Two (2)", es: "Dos", ej: "I have two cups of coffee." },
@@ -230,32 +247,75 @@
         descripcion: "Seed2 · Everyday structures (First person: I)",
         lecciones: [
           {
-            titulo: "1. Verb To Be (I)",
+            titulo: "1. Personal Information",
             tarjetas: [
-              { en: "I am...", es: "More exercises coming soon.", ej: "I am ready to learn English." }
+              {
+                id: "seed2_intro_rutina",
+                en: "Every day I...",
+                es: "Todos los días yo...",
+                placeholder: "Write the full sentence: Every day I..."
+              },
+              {
+                id: "seed2_intro_meta",
+                en: "I want to...",
+                es: "Yo quiero...",
+                placeholder: "Write the full sentence: I want to..."
+              }
             ],
             quiz: {
-              pregunta: "Complete: I ___ happy today.",
+              pregunta: "Complete: I ___ ready to practice more.",
               opciones: ["am", "is", "are"],
               correcta: "am"
             }
           },
           {
-            titulo: "2. Hobbies (I)",
+            titulo: "2. Hobbies",
             regla: {
               titulo: "Grammar Tip: I + like / love / enjoy + verb with -ING",
               texto: "When you talk about your hobbies with <strong>I like</strong>, <strong>I love</strong>, or <strong>I enjoy</strong>, add <strong>-ING</strong> to the next verb.<br><em>Examples:</em> I <strong>like reading</strong> books · I <strong>love listening</strong> to music · I <strong>enjoy watching</strong> movies."
             },
             tarjetas: [
-              { en: "Reading books", es: "Leer libros", ej: "I like reading books." },
-              { en: "Listening to music", es: "Escuchar música", ej: "I love listening to music." },
-              { en: "Watching movies", es: "Ver películas", ej: "I enjoy watching movies on weekends." },
-              { en: "Playing soccer", es: "Jugar fútbol", ej: "I like playing soccer in the park." }
+              { en: "Cooking dinner", es: "Cocinar la cena", ej: "I enjoy cooking dinner at home." },
+              { en: "Walking outside", es: "Caminar afuera", ej: "I like walking outside in the morning." }
             ],
             quiz: {
-              pregunta: "Complete: I enjoy ___ movies on weekends.",
-              opciones: ["watch", "watching", "watches"],
-              correcta: "watching"
+              pregunta: "Complete: I love ___ music.",
+              opciones: ["listen", "listening", "listens"],
+              correcta: "listening"
+            }
+          },
+          {
+            titulo: "3. Family",
+            tarjetas: [
+              { en: "My family", es: "Mi familia", ej: "I spend time with my family on weekends." }
+            ],
+            quiz: {
+              pregunta: "How do you say 'Mi familia' in English?",
+              opciones: ["My family", "My friend", "My house"],
+              correcta: "My family"
+            }
+          },
+          {
+            titulo: "4. Colors",
+            tarjetas: [
+              { en: "Black and white", es: "Blanco y negro", ej: "I have black and white shoes." }
+            ],
+            quiz: {
+              pregunta: "What color is 'Green'?",
+              opciones: ["Verde", "Azul", "Amarillo"],
+              correcta: "Verde"
+            }
+          },
+          {
+            titulo: "5. Numbers",
+            cambiaSeedAlTerminar: true,
+            tarjetas: [
+              { en: "Twenty (20)", es: "Veinte", ej: "I practice English twenty minutes a day." }
+            ],
+            quiz: {
+              pregunta: "What number is 'Twenty'?",
+              opciones: ["12", "20", "30"],
+              correcta: "20"
             }
           }
         ]
@@ -265,14 +325,67 @@
         descripcion: "Seed3 · Daily routines & conversation (First person: I)",
         lecciones: [
           {
-            titulo: "1. Daily Routines (I)",
+            titulo: "1. Personal Information",
             tarjetas: [
-              { en: "I wake up at...", es: "More exercises coming soon.", ej: "I wake up at 7 AM." }
+              {
+                id: "seed3_intro_plan",
+                en: "This week I plan to...",
+                es: "Esta semana planeo...",
+                placeholder: "Write the full sentence: This week I plan to..."
+              }
             ],
             quiz: {
               pregunta: "What does 'Wake up' mean?",
               opciones: ["Sleep", "Wake up", "Eat breakfast"],
               correcta: "Wake up"
+            }
+          },
+          {
+            titulo: "2. Hobbies",
+            regla: {
+              titulo: "Grammar Tip: I + like / love / enjoy + verb with -ING",
+              texto: "When you talk about your hobbies with <strong>I like</strong>, <strong>I love</strong>, or <strong>I enjoy</strong>, add <strong>-ING</strong> to the next verb.<br><em>Examples:</em> I <strong>like reading</strong> books · I <strong>love listening</strong> to music · I <strong>enjoy watching</strong> movies."
+            },
+            tarjetas: [
+              { en: "Learning new phrases", es: "Aprender frases nuevas", ej: "I enjoy learning new phrases every day." }
+            ],
+            quiz: {
+              pregunta: "Complete: I enjoy ___ new phrases.",
+              opciones: ["learn", "learning", "learns"],
+              correcta: "learning"
+            }
+          },
+          {
+            titulo: "3. Family",
+            tarjetas: [
+              { en: "Calling my family", es: "Llamar a mi familia", ej: "I like calling my family in the evening." }
+            ],
+            quiz: {
+              pregunta: "How do you say 'Madre' in English?",
+              opciones: ["Mother", "Father", "Sister"],
+              correcta: "Mother"
+            }
+          },
+          {
+            titulo: "4. Colors",
+            tarjetas: [
+              { en: "Favorite color", es: "Color favorito", ej: "I choose blue as my favorite color." }
+            ],
+            quiz: {
+              pregunta: "How do you say 'Rojo' in English?",
+              opciones: ["Red", "Green", "Blue"],
+              correcta: "Red"
+            }
+          },
+          {
+            titulo: "5. Numbers",
+            tarjetas: [
+              { en: "One hundred (100)", es: "Cien", ej: "I want to learn one hundred new words." }
+            ],
+            quiz: {
+              pregunta: "What number is 'Ten'?",
+              opciones: ["5", "10", "15"],
+              correcta: "10"
             }
           }
         ]
@@ -332,8 +445,24 @@
     }
 
     function actualizarBotonesSeed() {
-      document.getElementById("prevSeedBtn").disabled = seedActual === 0;
-      document.getElementById("nextSeedBtn").disabled = seedActual === curso.length - 1;
+      const prevBtn = document.getElementById("prevSeedBtn");
+      const nextBtn = document.getElementById("nextSeedBtn");
+
+      if (seedActual > 0) {
+        prevBtn.disabled = false;
+        prevBtn.textContent = `← Previous: ${curso[seedActual - 1].nombre}`;
+      } else {
+        prevBtn.disabled = true;
+        prevBtn.textContent = "← Previous seed";
+      }
+
+      if (seedActual < curso.length - 1) {
+        nextBtn.disabled = false;
+        nextBtn.textContent = `Next: ${curso[seedActual + 1].nombre} →`;
+      } else {
+        nextBtn.disabled = true;
+        nextBtn.textContent = "Next seed →";
+      }
     }
 
     function cambiarSeed(direccion) {
@@ -446,6 +575,17 @@
           <p id="resultado"></p>
         </div>
       `;
+
+      if (lec.cambiaSeedAlTerminar && seedActual < curso.length - 1) {
+        const siguienteSeed = curso[seedActual + 1].nombre;
+        html += `
+          <div class="card seed-advance-box">
+            <h3>Ready for the next step?</h3>
+            <p class="resumen-ayuda">You finished Numbers in ${curso[seedActual].nombre}. Move on to ${siguienteSeed} to keep growing.</p>
+            <button class="advance-btn" onclick="cambiarSeed(1)">Continue to ${siguienteSeed} →</button>
+          </div>
+        `;
+      }
 
       document.getElementById("contenido").innerHTML = html;
 
