@@ -78,6 +78,30 @@
       color: #475569;
       margin: 0 0 10px 0;
     }
+
+    /* Botones de navegación inferior */
+    .seed-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      gap: 10px;
+    }
+    .nav-btn {
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      background: #1d4ed8;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    .nav-btn:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body>
@@ -92,6 +116,12 @@
 
   <!-- Contenido de la lección -->
   <div id="contenido"></div>
+
+  <!-- Botones de navegación entre Seeds -->
+  <div class="seed-nav">
+    <button class="nav-btn" id="prevSeedBtn" onclick="cambiarSeed(-1)">Previous seed</button>
+    <button class="nav-btn" id="nextSeedBtn" onclick="cambiarSeed(1)">Next seed</button>
+  </div>
 
   <script>
     const curso = [
@@ -301,6 +331,20 @@
       hablar(textoCompleto);
     }
 
+    function actualizarBotonesSeed() {
+      document.getElementById("prevSeedBtn").disabled = seedActual === 0;
+      document.getElementById("nextSeedBtn").disabled = seedActual === curso.length - 1;
+    }
+
+    function cambiarSeed(direccion) {
+      const nuevoSeed = seedActual + direccion;
+      if (nuevoSeed >= 0 && nuevoSeed < curso.length) {
+        localStorage.setItem("titusseed_leccion", "0");
+        seleccionarSeed(nuevoSeed);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
     function seleccionarSeed(index) {
       seedActual = index;
       localStorage.setItem("titusseed_seed", index);
@@ -324,6 +368,7 @@
       const leccionGuardada = parseInt(localStorage.getItem("titusseed_leccion") || "0", 10);
       const indiceValido = leccionGuardada < seed.lecciones.length ? leccionGuardada : 0;
       mostrarLeccion(indiceValido);
+      actualizarBotonesSeed();
     }
 
     function mostrarLeccion(index) {
