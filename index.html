@@ -12,11 +12,21 @@
     button { padding: 10px 14px; border: none; border-radius: 6px; cursor: pointer; background: #e2e8f0; font-size: 14px; }
     button.active { background: #1d4ed8; color: white; }
     .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 15px; }
-    .word { font-size: 24px; font-weight: bold; }
+    .word { font-size: 22px; font-weight: bold; }
+    .traduccion { color: #555; margin-bottom: 10px; }
+    .frase-input { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 18px; margin: 12px 0; }
+    .frase-input input {
+      padding: 6px 10px;
+      font-size: 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      min-width: 150px;
+    }
     .audio-btn { background: #0ea5e9; color: white; margin-top: 8px; }
     .option { display: block; width: 100%; text-align: left; margin-top: 8px; background: #f1f5f9; }
     .ok { color: #15803d; font-weight: bold; }
     .bad { color: #b91c1c; font-weight: bold; }
+    .guardado { font-size: 12px; color: #15803d; margin-left: 8px; }
   </style>
 </head>
 <body>
@@ -31,29 +41,44 @@
         titulo: "1. Introducción",
         tarjetas: [
           {
+            id: "intro_nombre",
             en: "My name is...",
             es: "Mi nombre es...",
-            ej: "My name is Rodrigo."
+            prefijo: "My name is",
+            sufijo: ".",
+            placeholder: "tu nombre"
           },
           {
+            id: "intro_edad",
             en: "I am ... years old",
             es: "Tengo ... años",
-            ej: "I am 25 years old."
+            prefijo: "I am",
+            sufijo: "years old.",
+            placeholder: "tu edad (ej. 25)"
           },
           {
+            id: "intro_vivo",
             en: "I live in...",
             es: "Yo vivo en...",
-            ej: "I live in Guatemala City."
+            prefijo: "I live in",
+            sufijo: ".",
+            placeholder: "tu ciudad o país"
           },
           {
+            id: "intro_trabajo",
             en: "I work at / as...",
             es: "Trabajo en...",
-            ej: "I work at a school."
+            prefijo: "I work at",
+            sufijo: ".",
+            placeholder: "tu lugar de trabajo"
           },
           {
+            id: "intro_hobby",
             en: "My favorite hobby is...",
             es: "Mi hobby fav es...",
-            ej: "My favorite hobby is reading."
+            prefijo: "My favorite hobby is",
+            sufijo: ".",
+            placeholder: "tu hobby (ej. reading)"
           }
         ],
         quiz: {
@@ -126,20 +151,63 @@
       speechSynthesis.speak(voz);
     }
 
+    function guardarYActualizar(id, valor) {
+      localStorage.setItem("titusseed_" + id, valor);
+      const aviso = document.getElementById("aviso_" + id);
+      if (aviso) {
+        aviso.textContent = "Guardado";
+        setTimeout(() => { aviso.textContent = ""; }, 1200);
+      }
+    }
+
+    function escucharPersonalizada(id, prefijo, sufijo) {
+      const input = document.getElementById("input_" + id);
+      const valor = input.value.trim();
+      const frase = valor ? `${prefijo} ${valor} ${sufijo}` : `${prefijo}...`;
+      hablar(frase);
+    }
+
     function mostrarLeccion(index) {
       document.querySelectorAll("#menu button").forEach((b, i) => {
         b.classList.toggle("active", i === index);
       });
 
       const lec = lecciones[index];
-      let html = lec.tarjetas.map(t => `
-        <div class="card">
-          <div class="word">${t.en}</div>
-          <div>${t.es}</div>
-          <small><i>Ejemplo: ${t.ej}</i></small><br>
-          <button class="audio-btn" onclick="hablar('${t.en}. ${t.ej}')">Escuchar</button>
-        </div>
-      `).join("");
+      let html = lec.tarjetas.map(t => {
+        if (t.prefijo) {
+          const valorGuardado = localStorage.getItem("titusseed_" + t.id) || "";
+          return `
+            <div class="card">
+              <div class="word">${t.en}</div>
+              <div class="traduccion">${t.es}</div>
+              <div class="frase-input">
+                <span>${t.prefijo}</span>
+                <input
+                  type="text"
+                  id="input_${t.id}"
+                  value="${valorGuardado}"
+                  placeholder="${t.placeholder}"
+                  oninput="guardarYActualizar('${t.id}', this.value)"
+                />
+                <span>${t.sufijo}</span>
+              </div>
+              <button class="audio-btn" onclick="escucharPersonalizada('${t.id}', '${t.prefijo}', '${t.sufijo}')">
+                Escuchar mi oración
+              </button>
+              <span class="guardado" id="aviso_${t.id}"></span>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="card">
+              <div class="word">${t.en}</div>
+              <div class="traduccion">${t.es}</div>
+              <small><i>Ejemplo: ${t.ej}</i></small><br>
+              <button class="audio-btn" onclick="hablar('${t.en}. ${t.ej}')">Escuchar</button>
+            </div>
+          `;
+        }
+      }).join("");
 
       html += `
         <div class="card">
