@@ -28,6 +28,17 @@
     button { padding: 10px 14px; border: none; border-radius: 6px; cursor: pointer; background: #e2e8f0; font-size: 14px; }
     button.active { background: #2563eb; color: white; }
 
+    /* Recuadro de regla gramatical */
+    .regla-box {
+      background: #e0f2fe;
+      border-left: 5px solid #0284c7;
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+    .regla-box h3 { margin: 0 0 6px 0; color: #0369a1; font-size: 16px; }
+    .regla-box p { margin: 4px 0; font-size: 14px; }
+
     .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 15px; }
     .word { font-size: 22px; font-weight: bold; }
     .traduccion { color: #555; margin-bottom: 10px; }
@@ -64,10 +75,10 @@
     const curso = [
       {
         nombre: "Seed1",
-        descripcion: "Seed1 · Bases del inglés desde cero",
+        descripcion: "Seed1 · Semillas del inglés desde cero",
         lecciones: [
           {
-            titulo: "1. Introducción",
+            titulo: "1. Personal Information",
             tarjetas: [
               {
                 id: "intro_nombre",
@@ -89,21 +100,21 @@
               },
               {
                 id: "intro_trabajo",
-                en: "I work at (lugar) / I work as a/an (profesión...)",
+                en: "I work at / as...",
                 es: "Trabajo en...",
-                placeholder: "Escribe toda la oración: I work at Cemaco / I work as a teacher..."
+                placeholder: "Escribe toda la oración: I work at / as..."
               },
               {
                 id: "intro_hobby",
-                en: "My favorite hobby is... (verbo con 'ing')",
-                es: "Mi hobby favorito es...",
+                en: "My favorite hobby is...",
+                es: "Mi hobby fav es...",
                 placeholder: "Escribe toda la oración: My favorite hobby is..."
               }
             ],
             quiz: {
-              pregunta: "¿Cómo dices 'Yo vivo en zona 5' en inglés?",
-              opciones: ["My name is John.", "I live in zone 5.", "I am 30 years old."],
-              correcta: "I live in zone 5"
+              pregunta: "¿Cómo dices 'Yo vivo en...' en inglés?",
+              opciones: ["My name is...", "I live in...", "I am ... years old"],
+              correcta: "I live in..."
             }
           },
           {
@@ -114,18 +125,18 @@
             },
             tarjetas: [
               { en: "Reading books", es: "Leer libros", ej: "I like reading books." },
-              { en: "Listening to music", es: "Escuchar música", ej: "I love listening to music." },
-              { en: "Watching movies", es: "Ver películas", ej: "I enjoy watching movies on weekends." },
-              { en: "Playing soccer", es: "Jugar fútbol", ej: "I like playing soccer in the park." }
+              { en: "Listening to music", es: "Escuchar música", ej: "She loves listening to music." },
+              { en: "Watching movies", es: "Ver películas", ej: "We enjoy watching movies on weekends." },
+              { en: "Playing soccer", es: "Jugar fútbol", ej: "They like playing soccer in the park." }
             ],
             quiz: {
-              pregunta: "¿Qué significa 'Watch movies'?",
-              opciones: ["Escuchar música", "Ver películas", "Leer libros"],
-              correcta: "Ver películas"
+              pregunta: "Completa: I enjoy ___ movies on weekends.",
+              opciones: ["watch", "watching", "watches"],
+              correcta: "watching"
             }
           },
           {
-            titulo: "3. Familia",
+            titulo: "3. Family",
             tarjetas: [
               { en: "Mother", es: "Madre", ej: "My mother is kind." },
               { en: "Father", es: "Padre", ej: "My father works hard." },
@@ -139,7 +150,7 @@
             }
           },
           {
-            titulo: "4. Colores",
+            titulo: "4. Colors",
             tarjetas: [
               { en: "Red", es: "Rojo", ej: "The apple is red." },
               { en: "Blue", es: "Azul", ej: "The sky is blue." },
@@ -153,7 +164,7 @@
             }
           },
           {
-            titulo: "5. Números",
+            titulo: "5. Numbers",
             tarjetas: [
               { en: "One (1)", es: "Uno", ej: "I have one phone." },
               { en: "Two (2)", es: "Dos", ej: "She has two cats." },
@@ -170,7 +181,7 @@
       },
       {
         nombre: "Seed2",
-        descripcion: "Seed2 · Estructuras cotidianas (próximamente)",
+        descripcion: "Seed2 · Descriptions and Places (próximamente)",
         lecciones: [
           {
             titulo: "1. Verbo To Be",
@@ -229,6 +240,8 @@
 
     function seleccionarSeed(index) {
       seedActual = index;
+      localStorage.setItem("titusseed_seed", index);
+
       document.querySelectorAll(".seed-btn").forEach((b, i) => {
         b.classList.toggle("active", i === index);
       });
@@ -245,16 +258,31 @@
         menu.appendChild(btn);
       });
 
-      mostrarLeccion(0);
+      const leccionGuardada = parseInt(localStorage.getItem("titusseed_leccion") || "0", 10);
+      const indiceValido = leccionGuardada < seed.lecciones.length ? leccionGuardada : 0;
+      mostrarLeccion(indiceValido);
     }
 
     function mostrarLeccion(index) {
+      localStorage.setItem("titusseed_leccion", index);
+
       document.querySelectorAll("#menu button").forEach((b, i) => {
         b.classList.toggle("active", i === index);
       });
 
       const lec = curso[seedActual].lecciones[index];
-      let html = lec.tarjetas.map(t => {
+      let html = "";
+
+      if (lec.regla) {
+        html += `
+          <div class="regla-box">
+            <h3>${lec.regla.titulo}</h3>
+            <p>${lec.regla.texto}</p>
+          </div>
+        `;
+      }
+
+      html += lec.tarjetas.map(t => {
         if (t.id) {
           const valorGuardado = localStorage.getItem("titusseed_" + t.id) || "";
           return `
@@ -315,11 +343,16 @@
       const btn = document.createElement("button");
       btn.className = "seed-btn";
       btn.textContent = s.nombre;
-      btn.onclick = () => seleccionarSeed(i);
+      btn.onclick = () => {
+        localStorage.setItem("titusseed_leccion", "0");
+        seleccionarSeed(i);
+      };
       seedsMenu.appendChild(btn);
     });
 
-    seleccionarSeed(0);
+    const seedGuardado = parseInt(localStorage.getItem("titusseed_seed") || "0", 10);
+    const seedValido = seedGuardado < curso.length ? seedGuardado : 0;
+    seleccionarSeed(seedValido);
   </script>
 </body>
 </html>
