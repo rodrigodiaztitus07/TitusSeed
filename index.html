@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TitusSeed - Aprende Inglés</title>
+  <title>TitusSeed - Learn English</title>
   <style>
     body { font-family: Arial, sans-serif; max-width: 720px; margin: 20px auto; padding: 15px; background: #f4f6f9; color: #222; }
     h1 { text-align: center; color: #1d4ed8; margin-bottom: 4px; }
@@ -56,11 +56,33 @@
     .ok { color: #15803d; font-weight: bold; }
     .bad { color: #b91c1c; font-weight: bold; }
     .guardado { font-size: 12px; color: #15803d; margin-left: 8px; }
+
+    /* Cuadro de repaso completo para memorizar */
+    .resumen-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 5px solid #1d4ed8;
+    }
+    .resumen-texto {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 17px;
+      line-height: 1.6;
+      margin: 12px 0;
+      color: #0f172a;
+    }
+    .resumen-ayuda {
+      font-size: 13px;
+      color: #475569;
+      margin: 0 0 10px 0;
+    }
   </style>
 </head>
 <body>
   <h1>TitusSeed</h1>
-  <p class="subtitulo" id="subtitulo">Empieza desde cero y haz crecer tu inglés</p>
+  <p class="subtitulo" id="subtitulo">Start from scratch and grow your English</p>
 
   <!-- Selector de Seed1, Seed2, Seed3 -->
   <div class="seeds-menu" id="seedsMenu"></div>
@@ -75,7 +97,7 @@
     const curso = [
       {
         nombre: "Seed1",
-        descripcion: "Seed1 · Semillas del inglés desde cero",
+        descripcion: "Seed1 · English foundations from scratch (First person: I)",
         lecciones: [
           {
             titulo: "1. Personal Information",
@@ -84,35 +106,35 @@
                 id: "intro_nombre",
                 en: "My name is...",
                 es: "Mi nombre es...",
-                placeholder: "Escribe toda la oración: My name is..."
+                placeholder: "Write the full sentence: My name is..."
               },
               {
                 id: "intro_edad",
                 en: "I am ... years old",
                 es: "Tengo ... años",
-                placeholder: "Escribe toda la oración: I am ... years old."
+                placeholder: "Write the full sentence: I am ... years old."
               },
               {
                 id: "intro_vivo",
                 en: "I live in...",
-                es: "Yo vivo en...",
-                placeholder: "Escribe toda la oración: I live in..."
+                es: "Vivo en...",
+                placeholder: "Write the full sentence: I live in..."
               },
               {
                 id: "intro_trabajo",
                 en: "I work at / as...",
-                es: "Trabajo en...",
-                placeholder: "Escribe toda la oración: I work at / as..."
+                es: "Trabajo en / como...",
+                placeholder: "Write the full sentence: I work at / as..."
               },
               {
                 id: "intro_hobby",
                 en: "My favorite hobby is...",
-                es: "Mi hobby fav es...",
-                placeholder: "Escribe toda la oración: My favorite hobby is..."
+                es: "Mi hobby favorito es...",
+                placeholder: "Write the full sentence: My favorite hobby is..."
               }
             ],
             quiz: {
-              pregunta: "¿Cómo dices 'Yo vivo en...' en inglés?",
+              pregunta: "How do you say 'Vivo en...' in English?",
               opciones: ["My name is...", "I live in...", "I am ... years old"],
               correcta: "I live in..."
             }
@@ -120,17 +142,17 @@
           {
             titulo: "2. Hobbies",
             regla: {
-              titulo: "Regla rápida: like, love y enjoy + verbo con -ING",
-              texto: "Cuando usas <strong>like</strong> (gustar), <strong>love</strong> (encantar) o <strong>enjoy</strong> (disfrutar), el siguiente verbo lleva <strong>-ING</strong> al final.<br><em>Ejemplo:</em> I <strong>like reading</strong> books · She <strong>loves listening</strong> to music · We <strong>enjoy watching</strong> movies."
+              titulo: "Grammar Tip: I + like / love / enjoy + verb with -ING",
+              texto: "When you talk about your hobbies with <strong>I like</strong>, <strong>I love</strong>, or <strong>I enjoy</strong>, add <strong>-ING</strong> to the next verb.<br><em>Examples:</em> I <strong>like reading</strong> books · I <strong>love listening</strong> to music · I <strong>enjoy watching</strong> movies."
             },
             tarjetas: [
               { en: "Reading books", es: "Leer libros", ej: "I like reading books." },
-              { en: "Listening to music", es: "Escuchar música", ej: "She loves listening to music." },
-              { en: "Watching movies", es: "Ver películas", ej: "We enjoy watching movies on weekends." },
-              { en: "Playing soccer", es: "Jugar fútbol", ej: "They like playing soccer in the park." }
+              { en: "Listening to music", es: "Escuchar música", ej: "I love listening to music." },
+              { en: "Watching movies", es: "Ver películas", ej: "I enjoy watching movies on weekends." },
+              { en: "Playing soccer", es: "Jugar fútbol", ej: "I like playing soccer in the park." }
             ],
             quiz: {
-              pregunta: "Completa: I enjoy ___ movies on weekends.",
+              pregunta: "Complete: I enjoy ___ movies on weekends.",
               opciones: ["watch", "watching", "watches"],
               correcta: "watching"
             }
@@ -138,27 +160,27 @@
           {
             titulo: "3. Family",
             tarjetas: [
-              { en: "Mother", es: "Madre", ej: "My mother is kind." },
-              { en: "Father", es: "Padre", ej: "My father works hard." },
+              { en: "Mother", es: "Madre", ej: "I visit my mother on Sundays." },
+              { en: "Father", es: "Padre", ej: "I talk to my father every day." },
               { en: "Brother", es: "Hermano", ej: "I have one brother." },
-              { en: "Sister", es: "Hermana", ej: "My sister is a student." }
+              { en: "Sister", es: "Hermana", ej: "I have one sister." }
             ],
             quiz: {
-              pregunta: "¿Qué significa 'Brother'?",
-              opciones: ["Primo", "Hermano", "Tío"],
-              correcta: "Hermano"
+              pregunta: "What does 'Brother' mean?",
+              opciones: ["Cousin", "Brother", "Uncle"],
+              correcta: "Brother"
             }
           },
           {
             titulo: "4. Colors",
             tarjetas: [
-              { en: "Red", es: "Rojo", ej: "The apple is red." },
-              { en: "Blue", es: "Azul", ej: "The sky is blue." },
-              { en: "Green", es: "Verde", ej: "The grass is green." },
-              { en: "Yellow", es: "Amarillo", ej: "The sun is yellow." }
+              { en: "Red", es: "Rojo", ej: "I like red apples." },
+              { en: "Blue", es: "Azul", ej: "I wear a blue shirt." },
+              { en: "Green", es: "Verde", ej: "I see green trees." },
+              { en: "Yellow", es: "Amarillo", ej: "I have a yellow mug." }
             ],
             quiz: {
-              pregunta: "¿Cómo se dice 'Azul' en inglés?",
+              pregunta: "How do you say 'Azul' in English?",
               opciones: ["Red", "Blue", "Yellow"],
               correcta: "Blue"
             }
@@ -167,12 +189,12 @@
             titulo: "5. Numbers",
             tarjetas: [
               { en: "One (1)", es: "Uno", ej: "I have one phone." },
-              { en: "Two (2)", es: "Dos", ej: "She has two cats." },
-              { en: "Five (5)", es: "Cinco", ej: "Five days a week." },
-              { en: "Ten (10)", es: "Diez", ej: "There are ten students." }
+              { en: "Two (2)", es: "Dos", ej: "I have two cups of coffee." },
+              { en: "Five (5)", es: "Cinco", ej: "I study five days a week." },
+              { en: "Ten (10)", es: "Diez", ej: "I read ten pages a night." }
             ],
             quiz: {
-              pregunta: "¿Cómo se escribe el número 5 en inglés?",
+              pregunta: "How do you write the number 5 in English?",
               opciones: ["Ten", "Five", "Two"],
               correcta: "Five"
             }
@@ -181,34 +203,34 @@
       },
       {
         nombre: "Seed2",
-        descripcion: "Seed2 · Descriptions and Places (próximamente)",
+        descripcion: "Seed2 · Everyday structures (coming soon)",
         lecciones: [
           {
-            titulo: "1. Verbo To Be",
+            titulo: "1. Verb To Be (I)",
             tarjetas: [
-              { en: "I am / You are / She is", es: "Próximamente agregaremos ejercicios aquí.", ej: "I am learning English." }
+              { en: "I am...", es: "More exercises coming soon.", ej: "I am ready to learn English." }
             ],
             quiz: {
-              pregunta: "Completa: She ___ happy.",
+              pregunta: "Complete: I ___ happy today.",
               opciones: ["am", "is", "are"],
-              correcta: "is"
+              correcta: "am"
             }
           }
         ]
       },
       {
         nombre: "Seed3",
-        descripcion: "Seed3 · Tiempos y conversación (próximamente)",
+        descripcion: "Seed3 · Daily routines & conversation (coming soon)",
         lecciones: [
           {
-            titulo: "1. Rutinas diarias",
+            titulo: "1. Daily Routines (I)",
             tarjetas: [
-              { en: "I wake up at...", es: "Próximamente agregaremos ejercicios aquí.", ej: "I wake up at 7 AM." }
+              { en: "I wake up at...", es: "More exercises coming soon.", ej: "I wake up at 7 AM." }
             ],
             quiz: {
-              pregunta: "¿Qué significa 'Wake up'?",
-              opciones: ["Dormir", "Despertarse", "Desayunar"],
-              correcta: "Despertarse"
+              pregunta: "What does 'Wake up' mean?",
+              opciones: ["Sleep", "Wake up", "Eat breakfast"],
+              correcta: "Wake up"
             }
           }
         ]
@@ -216,18 +238,41 @@
     ];
 
     let seedActual = 0;
+    let leccionActual = 0;
 
     function hablar(texto) {
+      speechSynthesis.cancel();
       const voz = new SpeechSynthesisUtterance(texto);
       voz.lang = "en-US";
       speechSynthesis.speak(voz);
     }
 
+    function obtenerTextoCompleto(lec) {
+      const editables = lec.tarjetas.filter(t => t.id);
+      return editables.map(t => {
+        const input = document.getElementById("input_" + t.id);
+        const valor = input ? input.value.trim() : (localStorage.getItem("titusseed_" + t.id) || "").trim();
+        let oracion = valor || t.en;
+        if (!/[.!?]$/.test(oracion)) {
+          oracion += ".";
+        }
+        return oracion;
+      }).join(" ");
+    }
+
+    function actualizarResumen() {
+      const resumenEl = document.getElementById("resumenTexto");
+      if (!resumenEl) return;
+      const lec = curso[seedActual].lecciones[leccionActual];
+      resumenEl.textContent = obtenerTextoCompleto(lec);
+    }
+
     function guardarYActualizar(id, valor) {
       localStorage.setItem("titusseed_" + id, valor);
+      actualizarResumen();
       const aviso = document.getElementById("aviso_" + id);
       if (aviso) {
-        aviso.textContent = "Guardado";
+        aviso.textContent = "Saved";
         setTimeout(() => { aviso.textContent = ""; }, 1200);
       }
     }
@@ -236,6 +281,12 @@
       const input = document.getElementById("input_" + id);
       const texto = input.value.trim() || respaldo;
       hablar(texto);
+    }
+
+    function escucharTodoJunto() {
+      const lec = curso[seedActual].lecciones[leccionActual];
+      const textoCompleto = obtenerTextoCompleto(lec);
+      hablar(textoCompleto);
     }
 
     function seleccionarSeed(index) {
@@ -264,6 +315,7 @@
     }
 
     function mostrarLeccion(index) {
+      leccionActual = index;
       localStorage.setItem("titusseed_leccion", index);
 
       document.querySelectorAll("#menu button").forEach((b, i) => {
@@ -271,6 +323,7 @@
       });
 
       const lec = curso[seedActual].lecciones[index];
+      const tieneEditables = lec.tarjetas.some(t => t.id);
       let html = "";
 
       if (lec.regla) {
@@ -298,7 +351,7 @@
                 oninput="guardarYActualizar('${t.id}', this.value)"
               />
               <button class="audio-btn" onclick="escucharOracionCompleta('${t.id}', '${t.en}')">
-                Escuchar mi oración
+                Listen to my sentence
               </button>
               <span class="guardado" id="aviso_${t.id}"></span>
             </div>
@@ -308,16 +361,27 @@
             <div class="card">
               <div class="word">${t.en}</div>
               <div class="traduccion">${t.es}</div>
-              <small><i>Ejemplo: ${t.ej}</i></small><br>
-              <button class="audio-btn" onclick="hablar('${t.en}. ${t.ej}')">Escuchar</button>
+              <small><i>Example: ${t.ej}</i></small><br>
+              <button class="audio-btn" onclick="hablar('${t.en}. ${t.ej}')">Listen</button>
             </div>
           `;
         }
       }).join("");
 
+      if (tieneEditables) {
+        html += `
+          <div class="card resumen-box">
+            <h3>Your full introduction to practice and memorize</h3>
+            <p class="resumen-ayuda">Everything you wrote above comes together here. Listen to the full paragraph and repeat it out loud.</p>
+            <div class="resumen-texto" id="resumenTexto"></div>
+            <button class="audio-btn" onclick="escucharTodoJunto()">Listen to everything</button>
+          </div>
+        `;
+      }
+
       html += `
         <div class="card">
-          <h3>Práctica rápida</h3>
+          <h3>Quick Practice</h3>
           <p>${lec.quiz.pregunta}</p>
           ${lec.quiz.opciones.map(op => `
             <button class="option" onclick="revisar('${op}', '${lec.quiz.correcta}')">${op}</button>
@@ -327,14 +391,18 @@
       `;
 
       document.getElementById("contenido").innerHTML = html;
+
+      if (tieneEditables) {
+        actualizarResumen();
+      }
     }
 
     function revisar(elegida, correcta) {
       const res = document.getElementById("resultado");
       if (elegida === correcta) {
-        res.innerHTML = `<span class="ok">¡Correcto! Muy bien.</span>`;
+        res.innerHTML = `<span class="ok">Correct! Well done.</span>`;
       } else {
-        res.innerHTML = `<span class="bad">Intenta de nuevo. La respuesta correcta es: ${correcta}</span>`;
+        res.innerHTML = `<span class="bad">Try again. The correct answer is: ${correcta}</span>`;
       }
     }
 
