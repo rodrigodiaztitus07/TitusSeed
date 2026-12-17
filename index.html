@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TitusSeed - English 1</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 20px auto; padding: 15px; background: #f4f6f9; color: #222; }
+    h1 { text-align: center; color: #1d4ed8; margin-bottom: 4px; }
+    .subtitulo { text-align: center; color: #555; margin-top: 0; margin-bottom: 20px; font-size: 14px; }
+    .menu { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+    button { padding: 10px 14px; border: none; border-radius: 6px; cursor: pointer; background: #e2e8f0; font-size: 14px; }
+    button.active { background: #1d4ed8; color: white; }
+    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 15px; }
+    .word { font-size: 24px; font-weight: bold; }
+    .audio-btn { background: #0ea5e9; color: white; margin-top: 8px; }
+    .option { display: block; width: 100%; text-align: left; margin-top: 8px; background: #f1f5f9; }
+    .ok { color: #15803d; font-weight: bold; }
+    .bad { color: #b91c1c; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>TitusSeed</h1>
+  <p class="subtitulo">English 1 · Empieza desde cero y haz crecer tu inglés</p>
+  <div class="menu" id="menu"></div>
+  <div id="contenido"></div>
+
+  <script>
+    const lecciones = [
+      {
+        titulo: "1. Introducción",
+        tarjetas: [
+          {
+            en: "My name is...",
+            es: "Mi nombre es...",
+            ej: "My name is Rodrigo."
+          },
+          {
+            en: "I am ... years old",
+            es: "Tengo ... años",
+            ej: "I am 25 years old."
+          },
+          {
+            en: "I live in...",
+            es: "Yo vivo en...",
+            ej: "I live in Guatemala City."
+          },
+          {
+            en: "I work at / as...",
+            es: "Trabajo en...",
+            ej: "I work at a school."
+          },
+          {
+            en: "My favorite hobby is...",
+            es: "Mi hobby fav es...",
+            ej: "My favorite hobby is reading."
+          }
+        ],
+        quiz: {
+          pregunta: "¿Cómo dices 'Yo vivo en...' en inglés?",
+          opciones: ["My name is...", "I live in...", "I am ... years old"],
+          correcta: "I live in..."
+        }
+      },
+      {
+        titulo: "2. Hobbies",
+        tarjetas: [
+          { en: "Read books", es: "Leer libros", ej: "I like to read books." },
+          { en: "Listen to music", es: "Escuchar música", ej: "She likes to listen to music." },
+          { en: "Watch movies", es: "Ver películas", ej: "We watch movies on weekends." },
+          { en: "Play soccer", es: "Jugar fútbol", ej: "They play soccer in the park." }
+        ],
+        quiz: {
+          pregunta: "¿Qué significa 'Watch movies'?",
+          opciones: ["Escuchar música", "Ver películas", "Leer libros"],
+          correcta: "Ver películas"
+        }
+      },
+      {
+        titulo: "3. Familia",
+        tarjetas: [
+          { en: "Mother", es: "Madre", ej: "My mother is kind." },
+          { en: "Father", es: "Padre", ej: "My father works hard." },
+          { en: "Brother", es: "Hermano", ej: "I have one brother." },
+          { en: "Sister", es: "Hermana", ej: "My sister is a student." }
+        ],
+        quiz: {
+          pregunta: "¿Qué significa 'Brother'?",
+          opciones: ["Primo", "Hermano", "Tío"],
+          correcta: "Hermano"
+        }
+      },
+      {
+        titulo: "4. Colores",
+        tarjetas: [
+          { en: "Red", es: "Rojo", ej: "The apple is red." },
+          { en: "Blue", es: "Azul", ej: "The sky is blue." },
+          { en: "Green", es: "Verde", ej: "The grass is green." },
+          { en: "Yellow", es: "Amarillo", ej: "The sun is yellow." }
+        ],
+        quiz: {
+          pregunta: "¿Cómo se dice 'Azul' en inglés?",
+          opciones: ["Red", "Blue", "Yellow"],
+          correcta: "Blue"
+        }
+      },
+      {
+        titulo: "5. Números",
+        tarjetas: [
+          { en: "One (1)", es: "Uno", ej: "I have one phone." },
+          { en: "Two (2)", es: "Dos", ej: "She has two cats." },
+          { en: "Five (5)", es: "Cinco", ej: "Five days a week." },
+          { en: "Ten (10)", es: "Diez", ej: "There are ten students." }
+        ],
+        quiz: {
+          pregunta: "¿Cómo se escribe el número 5 en inglés?",
+          opciones: ["Ten", "Five", "Two"],
+          correcta: "Five"
+        }
+      }
+    ];
+
+    function hablar(texto) {
+      const voz = new SpeechSynthesisUtterance(texto);
+      voz.lang = "en-US";
+      speechSynthesis.speak(voz);
+    }
+
+    function mostrarLeccion(index) {
+      document.querySelectorAll("#menu button").forEach((b, i) => {
+        b.classList.toggle("active", i === index);
+      });
+
+      const lec = lecciones[index];
+      let html = lec.tarjetas.map(t => `
+        <div class="card">
+          <div class="word">${t.en}</div>
+          <div>${t.es}</div>
+          <small><i>Ejemplo: ${t.ej}</i></small><br>
+          <button class="audio-btn" onclick="hablar('${t.en}. ${t.ej}')">Escuchar</button>
+        </div>
+      `).join("");
+
+      html += `
+        <div class="card">
+          <h3>Práctica rápida</h3>
+          <p>${lec.quiz.pregunta}</p>
+          ${lec.quiz.opciones.map(op => `
+            <button class="option" onclick="revisar('${op}', '${lec.quiz.correcta}')">${op}</button>
+          `).join("")}
+          <p id="resultado"></p>
+        </div>
+      `;
+
+      document.getElementById("contenido").innerHTML = html;
+    }
+
+    function revisar(elegida, correcta) {
+      const res = document.getElementById("resultado");
+      if (elegida === correcta) {
+        res.innerHTML = `<span class="ok">¡Correcto! Muy bien.</span>`;
+      } else {
+        res.innerHTML = `<span class="bad">Intenta de nuevo. La respuesta correcta es: ${correcta}</span>`;
+      }
+    }
+
+    const menu = document.getElementById("menu");
+    lecciones.forEach((l, i) => {
+      const btn = document.createElement("button");
+      btn.textContent = l.titulo;
+      btn.onclick = () => mostrarLeccion(i);
+      menu.appendChild(btn);
+    });
+
+    mostrarLeccion(0);
+  </script>
+</body>
+</html>
