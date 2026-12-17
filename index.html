@@ -56,6 +56,7 @@
     .ok { color: #15803d; font-weight: bold; }
     .bad { color: #b91c1c; font-weight: bold; }
     .guardado { font-size: 12px; color: #15803d; margin-left: 8px; }
+    .quiz-item + .quiz-item { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
 
     /* Cuadro de repaso completo para memorizar */
     .resumen-box {
@@ -193,12 +194,12 @@
               { en: "Brother", es: "Hermano", ej: "I play videogames with my brother." },
               { en: "Sister", es: "Hermana", ej: "I dance with my sister." }
             ],
-            quiz: {
-              pregunta: "What does 'Brother' mean?",
-              opciones: ["Primo", "Hermano", "Tío"],
-              correcta: "Hermano"
-            },
-            quizzesExtra: [
+            quizzes: [
+              {
+                pregunta: "What does 'Brother' mean?",
+                opciones: ["Primo", "Hermano", "Tío"],
+                correcta: "Hermano"
+              },
               {
                 pregunta: "What does 'Sister' mean?",
                 opciones: ["Mamá", "Tía", "Hermana"],
@@ -596,16 +597,23 @@
         `;
       }
 
-      html += `
-        <div class="card">
-          <h3>Quick Practice</h3>
-          <p>${lec.quiz.pregunta}</p>
-          ${lec.quiz.opciones.map(op => `
-            <button class="option" onclick="revisar('${op}', '${lec.quiz.correcta}')">${op}</button>
-          `).join("")}
-          <p id="resultado"></p>
-        </div>
-      `;
+      const listaQuizzes = lec.quizzes || (lec.quiz ? [lec.quiz] : []);
+      if (listaQuizzes.length > 0) {
+        html += `
+          <div class="card">
+            <h3>Quick Practice</h3>
+            ${listaQuizzes.map((q, qIdx) => `
+              <div class="quiz-item">
+                <p>${q.pregunta}</p>
+                ${q.opciones.map(op => `
+                  <button class="option" onclick="revisar('${op}', '${q.correcta}', 'resultado_${qIdx}')">${op}</button>
+                `).join("")}
+                <p id="resultado_${qIdx}"></p>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
 
       document.getElementById("contenido").innerHTML = html;
 
@@ -616,8 +624,9 @@
       actualizarBotonesNavegacion();
     }
 
-    function revisar(elegida, correcta) {
-      const res = document.getElementById("resultado");
+    function revisar(elegida, correcta, resultadoId = "resultado_0") {
+      const res = document.getElementById(resultadoId);
+      if (!res) return;
       if (elegida === correcta) {
         res.innerHTML = `<span class="ok">Correct! Well done.</span>`;
       } else {
