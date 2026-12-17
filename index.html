@@ -79,23 +79,8 @@
       margin: 0 0 10px 0;
     }
 
-    /* Tarjeta de transición al final de la última lección (Numbers) */
-    .seed-advance-box {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      border-left: 5px solid #16a34a;
-    }
-    .advance-btn {
-      background: #16a34a;
-      color: white;
-      font-weight: bold;
-      padding: 11px 18px;
-      border-radius: 8px;
-      margin-top: 8px;
-    }
-
-    /* Botones de navegación inferior */
-    .seed-nav {
+    /* Botones de navegación inferior entre lecciones / Seeds */
+    .lesson-nav {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -104,14 +89,17 @@
       flex-wrap: wrap;
     }
     .nav-btn {
-      padding: 12px 20px;
+      padding: 12px 18px;
       border-radius: 8px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: bold;
       background: #1d4ed8;
       color: white;
       border: none;
       cursor: pointer;
+    }
+    .nav-btn.next-seed {
+      background: #16a34a;
     }
     .nav-btn:disabled {
       background: #cbd5e1;
@@ -133,10 +121,10 @@
   <!-- Contenido de la lección -->
   <div id="contenido"></div>
 
-  <!-- Botones de navegación entre Seeds -->
-  <div class="seed-nav">
-    <button class="nav-btn" id="prevSeedBtn" onclick="cambiarSeed(-1)">← Previous seed</button>
-    <button class="nav-btn" id="nextSeedBtn" onclick="cambiarSeed(1)">Next seed →</button>
+  <!-- Botones de navegación inferior -->
+  <div class="lesson-nav">
+    <button class="nav-btn" id="prevBtn" onclick="navegarPaso(-1)">← Previous</button>
+    <button class="nav-btn" id="nextBtn" onclick="navegarPaso(1)">Next →</button>
   </div>
 
   <script>
@@ -227,7 +215,6 @@
           },
           {
             titulo: "5. Numbers",
-            cambiaSeedAlTerminar: true,
             tarjetas: [
               { en: "One (1)", es: "Uno", ej: "I have one phone." },
               { en: "Two (2)", es: "Dos", ej: "I have two cups of coffee." },
@@ -308,7 +295,6 @@
           },
           {
             titulo: "5. Numbers",
-            cambiaSeedAlTerminar: true,
             tarjetas: [
               { en: "Twenty (20)", es: "Veinte", ej: "I practice English twenty minutes a day." }
             ],
@@ -444,34 +430,63 @@
       hablar(textoCompleto);
     }
 
-    function actualizarBotonesSeed() {
-      const prevBtn = document.getElementById("prevSeedBtn");
-      const nextBtn = document.getElementById("nextSeedBtn");
+    function actualizarBotonesNavegacion() {
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const leccionesActuales = curso[seedActual].lecciones;
 
-      if (seedActual > 0) {
+      // Botón Previous
+      if (leccionActual > 0) {
         prevBtn.disabled = false;
-        prevBtn.textContent = `← Previous: ${curso[seedActual - 1].nombre}`;
+        prevBtn.textContent = `← ${leccionesActuales[leccionActual - 1].titulo}`;
+      } else if (seedActual > 0) {
+        const seedAnterior = curso[seedActual - 1];
+        const ultimaLecAnterior = seedAnterior.lecciones[seedAnterior.lecciones.length - 1];
+        prevBtn.disabled = false;
+        prevBtn.textContent = `← ${seedAnterior.nombre}: ${ultimaLecAnterior.titulo}`;
       } else {
         prevBtn.disabled = true;
-        prevBtn.textContent = "← Previous seed";
+        prevBtn.textContent = "← Previous";
       }
 
-      if (seedActual < curso.length - 1) {
+      // Botón Next
+      nextBtn.classList.remove("next-seed");
+      if (leccionActual < leccionesActuales.length - 1) {
         nextBtn.disabled = false;
-        nextBtn.textContent = `Next: ${curso[seedActual + 1].nombre} →`;
+        nextBtn.textContent = `${leccionesActuales[leccionActual + 1].titulo} →`;
+      } else if (seedActual < curso.length - 1) {
+        const siguienteSeed = curso[seedActual + 1];
+        nextBtn.disabled = false;
+        nextBtn.classList.add("next-seed");
+        nextBtn.textContent = `Next seed: ${siguienteSeed.nombre} →`;
       } else {
         nextBtn.disabled = true;
-        nextBtn.textContent = "Next seed →";
+        nextBtn.textContent = "Completed ✓";
       }
     }
 
-    function cambiarSeed(direccion) {
-      const nuevoSeed = seedActual + direccion;
-      if (nuevoSeed >= 0 && nuevoSeed < curso.length) {
-        localStorage.setItem("titusseed_leccion", "0");
-        seleccionarSeed(nuevoSeed);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+    function navegarPaso(direccion) {
+      const leccionesActuales = curso[seedActual].lecciones;
+
+      if (direccion === 1) {
+        if (leccionActual < leccionesActuales.length - 1) {
+          mostrarLeccion(leccionActual + 1);
+        } else if (seedActual < curso.length - 1) {
+          localStorage.setItem("titusseed_leccion", "0");
+          seleccionarSeed(seedActual + 1);
+        }
+      } else if (direccion === -1) {
+        if (leccionActual > 0) {
+          mostrarLeccion(leccionActual - 1);
+        } else if (seedActual > 0) {
+          const seedAnterior = curso[seedActual - 1];
+          const ultimaIdx = seedAnterior.lecciones.length - 1;
+          localStorage.setItem("titusseed_leccion", String(ultimaIdx));
+          seleccionarSeed(seedActual - 1);
+        }
       }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function seleccionarSeed(index) {
@@ -497,7 +512,6 @@
       const leccionGuardada = parseInt(localStorage.getItem("titusseed_leccion") || "0", 10);
       const indiceValido = leccionGuardada < seed.lecciones.length ? leccionGuardada : 0;
       mostrarLeccion(indiceValido);
-      actualizarBotonesSeed();
     }
 
     function mostrarLeccion(index) {
@@ -558,7 +572,7 @@
         html += `
           <div class="card resumen-box">
             <h3>Your complete introduction to practice and memorize</h3>
-            <p class="resumen-ayuda">Listen the complete example and then repeat.</p>
+            <p class="resumen-ayuda">Listen to the complete example and repeat it out loud.</p>
             <div class="resumen-texto" id="resumenTexto"></div>
             <button class="audio-btn" onclick="escucharTodoJunto()">Listen to everything</button>
           </div>
@@ -576,22 +590,13 @@
         </div>
       `;
 
-      if (lec.cambiaSeedAlTerminar && seedActual < curso.length - 1) {
-        const siguienteSeed = curso[seedActual + 1].nombre;
-        html += `
-          <div class="card seed-advance-box">
-            <h3>Ready for the next step?</h3>
-            <p class="resumen-ayuda">You finished Numbers in ${curso[seedActual].nombre}. Move on to ${siguienteSeed} to keep growing.</p>
-            <button class="advance-btn" onclick="cambiarSeed(1)">Continue to ${siguienteSeed} →</button>
-          </div>
-        `;
-      }
-
       document.getElementById("contenido").innerHTML = html;
 
       if (tieneEditables) {
         actualizarResumen();
       }
+
+      actualizarBotonesNavegacion();
     }
 
     function revisar(elegida, correcta) {
