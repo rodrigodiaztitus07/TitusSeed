@@ -163,6 +163,8 @@
     .btn-secondary:hover { background: #00336b; }
     .btn-success { background: var(--seed-green); color: white; border-color: var(--seed-green); font-weight: bold; }
     .btn-success:hover { background: var(--seed-green-dark); }
+    .btn-reset { background: #fff1f2; color: #be123c; border-color: #fda4af; font-weight: bold; }
+    .btn-reset:hover { background: #ffe4e6; }
 
     /* Cuadrícula 1-25 en Numbers */
     .numbers-grid {
@@ -660,6 +662,22 @@
       return localStorage.getItem(`titusseed_seed${numSeed}_passed`) === "true";
     }
 
+    function seedDesbloqueado(index) {
+      if (index === 0) return true;
+      if (index === 1) return seedAprobado(1);
+      if (index === 2) return seedAprobado(1) && seedAprobado(2);
+      return false;
+    }
+
+    function resetearBloqueos() {
+      localStorage.removeItem("titusseed_seed1_passed");
+      localStorage.removeItem("titusseed_seed2_passed");
+      localStorage.setItem("titusseed_seed", "0");
+      localStorage.setItem("titusseed_leccion", "0");
+      actualizarEstadoSeedsMenu();
+      seleccionarSeed(0);
+    }
+
     function hablar(texto) {
       speechSynthesis.cancel();
       const voz = new SpeechSynthesisUtterance(texto);
@@ -777,6 +795,10 @@
     }
 
     function abrirExamen(numSeed, forzarNuevo = false) {
+      if (numSeed === 2 && !seedAprobado(1)) {
+        abrirExamen(1, true);
+        return;
+      }
       if (forzarNuevo || examenActivoSeed !== numSeed || preguntasExamen.length === 0) {
         examenActivoSeed = numSeed;
         generarExamen(numSeed);
@@ -847,7 +869,7 @@
                 15 random questions from ${descripcion} · Minimum score to pass: <strong>${EXAM_MINIMO} / ${EXAM_TOTAL}</strong>.
               </p>
             </div>
-            <span class="exam-badge">${seedAprobado(examenActivoSeed) ? "Unlocked ✓" : `Required: ${EXAM_MINIMO}/${EXAM_TOTAL}`}</span>
+            <span class="exam-badge">${seedAprobado(examenActivoSeed) ? "Unlocked ✓" : `Locked · Need ${EXAM_MINIMO}/${EXAM_TOTAL}`}</span>
           </div>
 
           ${preguntasExamen.map((q, qIdx) => {
@@ -876,8 +898,9 @@
           <div class="exam-actions">
             <button class="btn-success" onclick="calificarExamenFinal()">Submit Exam</button>
             <button class="btn-secondary" onclick="abrirExamen(${examenActivoSeed}, true)">New Random Test</button>
-            <button onclick="cerrarExamenFinal(); seleccionarSeed(${examenActivoSeed - 1}, true);">← Back to Seed${examenActivoSeed}</button>
-            ${aprobado ? `<button class="nav-btn next-seed" onclick="const nextIdx = ${examenActivoSeed}; cerrarExamenFinal(); seleccionarSeed(nextIdx, true);">Enter Seed${targetSeedNum} →</button>` : ""}
+            <button onclick="cerrarExamenFinal(); seleccionarSeed(${examenActivoSeed - 1});">← Back to Seed${examenActivoSeed}</button>
+            <button class="btn-reset" onclick="resetearBloqueos()">Reset Locks</button>
+            ${aprobado ? `<button class="nav-btn next-seed" onclick="const nextIdx = ${examenActivoSeed}; cerrarExamenFinal(); seleccionarSeed(nextIdx);">Enter Seed${targetSeedNum} →</button>` : ""}
           </div>
 
           ${examenEnviado ? `
@@ -993,7 +1016,7 @@
       if (leccionActual > 0) {
         prevBtn.disabled = false;
         prevBtn.textContent = `← ${leccionesActuales[leccionActual - 1].titulo}`;
-      } else if (seedActual > 0) {
+      } else if (seedActual > 0 && seedDesbloqueado(seedActual - 1)) {
         const seedAnterior = curso[seedActual - 1];
         const ultimaLecAnterior = seedAnterior.lecciones[seedAnterior.lecciones.length - 1];
         prevBtn.disabled = false;
@@ -1039,12 +1062,8 @@
         if (leccionActual < leccionesActuales.length - 1) {
           mostrarLeccion(leccionActual + 1);
         } else if (seedActual < curso.length - 1) {
-          if (seedActual === 0 && !seedAprobado(1)) {
-            abrirExamen(1, true);
-            return;
-          }
-          if (seedActual === 1 && !seedAprobado(2)) {
-            abrirExamen(2, true);
+          if (!seedAprobado(seedActual + 1)) {
+            abrirExamen(seedActual + 1, true);
             return;
           }
           localStorage.setItem("titusseed_leccion", "0");
@@ -1053,7 +1072,7 @@
       } else if (direccion === -1) {
         if (leccionActual > 0) {
           mostrarLeccion(leccionActual - 1);
-        } else if (seedActual > 0) {
+        } else if (seedActual > 0 && seedDesbloqueado(seedActual - 1)) {
           const seedAnterior = curso[seedActual - 1];
           const ultimaIdx = seedAnterior.lecciones.length - 1;
           localStorage.setItem("titusseed_leccion", String(ultimaIdx));
@@ -1064,21 +1083,19 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function seleccionarSeed(index, bypassCheck = false) {
-      if (!bypassCheck) {
-        if (index === 1 && !seedAprobado(1)) {
+    function seleccionarSeed(index) {
+      if (index === 1 && !seedAprobado(1)) {
+        abrirExamen(1, true);
+        return;
+      }
+      if (index === 2) {
+        if (!seedAprobado(1)) {
           abrirExamen(1, true);
           return;
         }
-        if (index === 2) {
-          if (!seedAprobado(1)) {
-            abrirExamen(1, true);
-            return;
-          }
-          if (!seedAprobado(2)) {
-            abrirExamen(2, true);
-            return;
-          }
+        if (!seedAprobado(2)) {
+          abrirExamen(2, true);
+          return;
         }
       }
 
@@ -1346,7 +1363,7 @@
     actualizarEstadoSeedsMenu();
     const seedGuardado = parseInt(localStorage.getItem("titusseed_seed") || "0", 10);
     const seedValido = seedGuardado < curso.length ? seedGuardado : 0;
-    seleccionarSeed(seedValido, true);
+    seleccionarSeed(seedValido);
   </script>
 </body>
 </html>
