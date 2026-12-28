@@ -10,7 +10,7 @@
     /* Banner / Imagen superior */
     .top-banner {
       text-align: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .top-banner img {
       max-width: 100%;
@@ -21,8 +21,7 @@
       display: inline-block;
     }
 
-    h1 { text-align: center; color: #1d4ed8; margin-bottom: 4px; }
-    .subtitulo { text-align: center; color: #555; margin-top: 0; margin-bottom: 18px; font-size: 14px; }
+    .subtitulo { text-align: center; color: #555; margin-top: 6px; margin-bottom: 18px; font-size: 14px; }
 
     /* Menú principal de Seeds */
     .seeds-menu { display: flex; gap: 10px; justify-content: center; margin-bottom: 14px; flex-wrap: wrap; }
@@ -179,7 +178,6 @@
     <img src="TitusSeed.png" alt="TitusSeed banner" />
   </div>
 
-  <h1>TitusSeed</h1>
   <p class="subtitulo" id="subtitulo">Start from scratch and grow your English</p>
 
   <!-- Selector de Seed1, Seed2, Seed3 -->
@@ -914,8 +912,8 @@
         const desbloqueado = correctas >= MINIMO_CORRECTAS;
         puntajeBox.classList.toggle("unlocked", desbloqueado);
         puntajeBox.innerHTML = desbloqueado
-          ? `<strong>Score: ${correctas} / ${total}</strong> · Great job! You reached at least ${MINIMO_CORRECTAS} correct answers and can continue.`
-          : `<strong>Score: ${correctas} / ${total}</strong> · You need at least <strong>${MINIMO_CORRECTAS} correct answers</strong> to move to the next step.`;
+          ? `<strong>Score: ${correctas} /${total}</strong> · Great job! You reached at least ${MINIMO_CORRECTAS} correct answers and can continue.`
+          : `<strong>Score: ${correctas} /${total}</strong> · You need at least <strong>${MINIMO_CORRECTAS} correct answers</strong> to move to the next step.`;
       }
 
       if (nextBtn) {
@@ -935,21 +933,7 @@
 
       if (leccionActual > 0) {
         prevBtn.disabled = false;
-        prevBtn.textContent = `← ${leccionesActuales[leccionActual - 1].titulo}`;
-      } else if (seedActual > 0) {
-        const seedAnterior = curso[seedActual - 1];
-        const ultimaLecAnterior = seedAnterior.lecciones[seedAnterior.lecciones.length - 1];
-        prevBtn.disabled = false;
-        prevBtn.textContent = `← ${seedAnterior.nombre}: ${ultimaLecAnterior.titulo}`;
-      } else {
-        prevBtn.disabled = true;
-        prevBtn.textContent = "← Previous";
-      }
-
-      nextBtn.classList.remove("next-seed");
-      if (leccionActual < leccionesActuales.length - 1) {
-        nextBtn.disabled = false;
-        nextBtn.textContent = `${leccionesActuales[leccionActual + 1].titulo} →`;
+        prevBtn.textContent = `← ${leccionesActuales[leccionActual - 1].titulo}`; } else if (seedActual > 0) { const seedAnterior = curso[seedActual - 1]; const ultimaLecAnterior = seedAnterior.lecciones[seedAnterior.lecciones.length - 1]; prevBtn.disabled = false; prevBtn.textContent = `← ${seedAnterior.nombre}: ${ultimaLecAnterior.titulo}`; } else { prevBtn.disabled = true; prevBtn.textContent = "← Previous"; }  nextBtn.classList.remove("next-seed"); if (leccionActual < leccionesActuales.length - 1) { nextBtn.disabled = false; nextBtn.textContent = `${leccionesActuales[leccionActual + 1].titulo} →`;
       } else if (seedActual < curso.length - 1) {
         const siguienteSeed = curso[seedActual + 1];
         nextBtn.disabled = false;
@@ -971,228 +955,4 @@
         if (!puedeAvanzar()) {
           const { correctas } = contarCorrectasActuales();
           if (avisoBloqueo) {
-            avisoBloqueo.textContent = `You have ${correctas}/${MINIMO_CORRECTAS} required correct answers. Answer at least ${MINIMO_CORRECTAS} correctly to continue.`;
-          }
-          return;
-        }
-
-        if (leccionActual < leccionesActuales.length - 1) {
-          mostrarLeccion(leccionActual + 1);
-        } else if (seedActual < curso.length - 1) {
-          localStorage.setItem("titusseed_leccion", "0");
-          seleccionarSeed(seedActual + 1);
-        }
-      } else if (direccion === -1) {
-        if (leccionActual > 0) {
-          mostrarLeccion(leccionActual - 1);
-        } else if (seedActual > 0) {
-          const seedAnterior = curso[seedActual - 1];
-          const ultimaIdx = seedAnterior.lecciones.length - 1;
-          localStorage.setItem("titusseed_leccion", String(ultimaIdx));
-          seleccionarSeed(seedActual - 1);
-        }
-      }
-
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function seleccionarSeed(index) {
-      seedActual = index;
-      localStorage.setItem("titusseed_seed", index);
-
-      document.querySelectorAll(".seed-btn").forEach((b, i) => {
-        b.classList.toggle("active", i === index);
-      });
-
-      const seed = curso[index];
-      document.getElementById("subtitulo").textContent = seed.descripcion;
-
-      const menu = document.getElementById("menu");
-      menu.innerHTML = "";
-      seed.lecciones.forEach((l, i) => {
-        const btn = document.createElement("button");
-        btn.textContent = l.titulo;
-        btn.onclick = () => mostrarLeccion(i);
-        menu.appendChild(btn);
-      });
-
-      const leccionGuardada = parseInt(localStorage.getItem("titusseed_leccion") || "0", 10);
-      const indiceValido = leccionGuardada < seed.lecciones.length ? leccionGuardada : 0;
-      mostrarLeccion(indiceValido);
-    }
-
-    function mostrarLeccion(index) {
-      leccionActual = index;
-      respuestasLeccion = {};
-      localStorage.setItem("titusseed_leccion", index);
-
-      const avisoBloqueo = document.getElementById("avisoBloqueo");
-      if (avisoBloqueo) avisoBloqueo.textContent = "";
-
-      document.querySelectorAll("#menu button").forEach((b, i) => {
-        b.classList.toggle("active", i === index);
-      });
-
-      const lec = curso[seedActual].lecciones[index];
-      const tieneEditables = lec.tarjetas.some(t => t.id);
-      let html = "";
-
-      if (lec.regla) {
-        html += `
-          <div class="regla-box">
-            <h3>${lec.regla.titulo}</h3>
-            <p>${lec.regla.texto}</p>
-          </div>
-        `;
-      }
-
-      if (lec.mostrarTabla1a25) {
-        html += `
-          <div class="card">
-            <h3>Numbers 1 to 25</h3>
-            <p class="resumen-ayuda">Tap <strong>Listen</strong> (English only) or <strong>Record</strong> to check your pronunciation.</p>
-            <div class="numbers-grid">
-              ${NUMEROS_1_A_25.map(item => {
-                const fbId = `fb_num_${item.n}`;
-                const btnId = `btn_num_${item.n}`;
-                return `
-                  <div class="num-item">
-                    <div class="num-top">${item.n}. ${item.en}</div>
-                    <div class="num-es">${item.es}</div>
-                    <div class="num-actions">
-                      <button class="audio-btn" onclick="hablar('${item.en}')">Listen</button>
-                      <button class="mic-btn" id="${btnId}" onclick="grabarPronunciacion('${encodeURIComponent(item.en)}', '${fbId}', '${btnId}')">Record</button>
-                    </div>
-                    <div class="pron-feedback" id="${fbId}"></div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          </div>
-        `;
-      }
-
-      html += lec.tarjetas.map((t, tIdx) => {
-        if (t.id) {
-          const valorGuardado = localStorage.getItem("titusseed_" + t.id) || "";
-          return `
-            <div class="card">
-              <div class="word">${t.en}</div>
-              <div class="traduccion">${t.es}</div>
-              <input
-                type="text"
-                class="oracion-completa"
-                id="input_${t.id}"
-                value="${valorGuardado}"
-                placeholder="${t.placeholder}"
-                oninput="guardarYActualizar('${t.id}', this.value)"
-              />
-              <button class="audio-btn" onclick="escucharOracionCompleta('${t.id}', '${t.en}')">
-                Listen to my sentence
-              </button>
-              <span class="guardado" id="aviso_${t.id}"></span>
-            </div>
-          `;
-        } else {
-          const textoAudio = lec.soloInglesAudio ? (t.hablarTexto || t.en) : `${t.en}. ${t.ej}`;
-          const objetivoGrabacion = t.hablarTexto || t.en;
-          const fbId = `fb_card_${seedActual}_${index}_${tIdx}`;
-          const btnId = `btn_card_${seedActual}_${index}_${tIdx}`;
-          return `
-            <div class="card">
-              <div class="word">${t.en}</div>
-              <div class="traduccion">${t.es}</div>
-              <small><i>Example: ${t.ej}</i></small><br>
-              <button class="audio-btn" onclick="hablar('${textoAudio}')">Listen</button>
-              ${lec.permitirGrabacion ? `
-                <button class="mic-btn" id="${btnId}" onclick="grabarPronunciacion('${encodeURIComponent(objetivoGrabacion)}', '${fbId}', '${btnId}')">Record</button>
-                <div class="pron-feedback" id="${fbId}"></div>
-              ` : ""}
-            </div>
-          `;
-        }
-      }).join("");
-
-      if (tieneEditables) {
-        html += `
-          <div class="card resumen-box">
-            <h3>Your complete introduction to practice and memorize</h3>
-            <p class="resumen-ayuda">Listen to the complete example and repeat it out loud.</p>
-            <div class="resumen-texto" id="resumenTexto"></div>
-            <button class="audio-btn" onclick="escucharTodoJunto()">Listen to everything</button>
-          </div>
-        `;
-      }
-
-      const listaQuizzes = obtenerListaQuizzes(lec);
-      if (listaQuizzes.length > 0) {
-        html += `
-          <div class="card">
-            <h3>Quick Practice</h3>
-            ${listaQuizzes.map((q, qIdx) => `
-              <div class="quiz-item" id="quiz_item_${qIdx}">
-                <p>${q.pregunta}</p>
-                ${q.opciones.map((op, opIdx) => `
-                  <button class="option" id="opt_${qIdx}_${opIdx}" onclick="revisar(${qIdx}, ${opIdx}, '${encodeURIComponent(op)}', '${encodeURIComponent(q.correcta)}')">${op}</button>
-                `).join("")}
-                <p id="resultado_${qIdx}"></p>
-              </div>
-            `).join("")}
-            <div class="puntaje-box" id="puntajeBox"></div>
-          </div>
-        `;
-      }
-
-      document.getElementById("contenido").innerHTML = html;
-
-      if (tieneEditables) {
-        actualizarResumen();
-      }
-
-      actualizarBotonesNavegacion();
-    }
-
-    function revisar(qIdx, opIdx, elegidaEncoded, correctaEncoded) {
-      const elegida = decodeURIComponent(elegidaEncoded);
-      const correcta = decodeURIComponent(correctaEncoded);
-      const res = document.getElementById("resultado_" + qIdx);
-      const item = document.getElementById("quiz_item_" + qIdx);
-      if (!res || !item) return;
-
-      item.querySelectorAll(".option").forEach(btn => {
-        btn.classList.remove("selected-ok", "selected-bad");
-      });
-
-      const btnElegido = document.getElementById(`opt_${qIdx}_${opIdx}`);
-      const esCorrecta = elegida === correcta;
-      respuestasLeccion[qIdx] = { elegida, esCorrecta };
-
-      if (esCorrecta) {
-        if (btnElegido) btnElegido.classList.add("selected-ok");
-        res.innerHTML = `<span class="ok">Correct! Well done.</span>`;
-      } else {
-        if (btnElegido) btnElegido.classList.add("selected-bad");
-        res.innerHTML = `<span class="bad">Try again. The correct answer is: ${correcta}</span>`;
-      }
-
-      actualizarEstadoPuntaje();
-    }
-
-    const seedsMenu = document.getElementById("seedsMenu");
-    curso.forEach((s, i) => {
-      const btn = document.createElement("button");
-      btn.className = "seed-btn";
-      btn.textContent = s.nombre;
-      btn.onclick = () => {
-        localStorage.setItem("titusseed_leccion", "0");
-        seleccionarSeed(i);
-      };
-      seedsMenu.appendChild(btn);
-    });
-
-    const seedGuardado = parseInt(localStorage.getItem("titusseed_seed") || "0", 10);
-    const seedValido = seedGuardado < curso.length ? seedGuardado : 0;
-    seleccionarSeed(seedValido);
-  </script>
-</body>
-</html>
+            avisoBloqueo.textContent = `You have ${correctas}/${MINIMO_CORRECTAS} required correct answers. Answer at least ${MINIMO
