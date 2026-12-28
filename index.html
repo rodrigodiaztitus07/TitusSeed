@@ -67,6 +67,10 @@
       margin: 10px 0;
     }
     .audio-btn { background: #0ea5e9; color: white; margin-top: 6px; }
+    .mic-btn { background: #7c3aed; color: white; margin-top: 6px; margin-left: 6px; }
+    .mic-btn.recording { background: #dc2626; }
+    .pron-feedback { margin-top: 8px; font-size: 13px; min-height: 18px; }
+
     .option { display: block; width: 100%; text-align: left; margin-top: 8px; background: #f1f5f9; }
     .option.selected-ok { background: #dcfce7; border: 1px solid #16a34a; font-weight: bold; }
     .option.selected-bad { background: #fee2e2; border: 1px solid #dc2626; }
@@ -74,6 +78,24 @@
     .bad { color: #b91c1c; font-weight: bold; }
     .guardado { font-size: 12px; color: #15803d; margin-left: 8px; }
     .quiz-item + .quiz-item { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
+
+    /* Cuadrícula 1-25 en Numbers */
+    .numbers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .num-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #f8fafc;
+    }
+    .num-top { font-weight: bold; font-size: 15px; color: #0f172a; }
+    .num-es { font-size: 12px; color: #64748b; margin-bottom: 6px; }
+    .num-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .num-actions button { padding: 6px 10px; font-size: 12px; margin: 0; }
 
     .puntaje-box {
       margin-top: 16px;
@@ -179,6 +201,34 @@
   <script>
     const MINIMO_CORRECTAS = 3;
 
+    const NUMEROS_1_A_25 = [
+      { n: 1, en: "one", es: "uno" },
+      { n: 2, en: "two", es: "dos" },
+      { n: 3, en: "three", es: "tres" },
+      { n: 4, en: "four", es: "cuatro" },
+      { n: 5, en: "five", es: "cinco" },
+      { n: 6, en: "six", es: "seis" },
+      { n: 7, en: "seven", es: "siete" },
+      { n: 8, en: "eight", es: "ocho" },
+      { n: 9, en: "nine", es: "nueve" },
+      { n: 10, en: "ten", es: "diez" },
+      { n: 11, en: "eleven", es: "once" },
+      { n: 12, en: "twelve", es: "doce" },
+      { n: 13, en: "thirteen", es: "trece" },
+      { n: 14, en: "fourteen", es: "catorce" },
+      { n: 15, en: "fifteen", es: "quince" },
+      { n: 16, en: "sixteen", es: "dieciséis" },
+      { n: 17, en: "seventeen", es: "diecisiete" },
+      { n: 18, en: "eighteen", es: "dieciocho" },
+      { n: 19, en: "nineteen", es: "diecinueve" },
+      { n: 20, en: "twenty", es: "veinte" },
+      { n: 21, en: "twenty-one", es: "veintiuno" },
+      { n: 22, en: "twenty-two", es: "veintidós" },
+      { n: 23, en: "twenty-three", es: "veintitrés" },
+      { n: 24, en: "twenty-four", es: "veinticuatro" },
+      { n: 25, en: "twenty-five", es: "veinticinco" }
+    ];
+
     const curso = [
       {
         nombre: "Seed1",
@@ -272,6 +322,8 @@
           },
           {
             titulo: "3. Family",
+            soloInglesAudio: true,
+            permitirGrabacion: true,
             tarjetas: [
               { en: "Mother", es: "Madre", ej: "I visit my mother on Sundays." },
               { en: "Father", es: "Padre", ej: "I talk to my father every day." },
@@ -303,6 +355,8 @@
           },
           {
             titulo: "4. Colors",
+            soloInglesAudio: true,
+            permitirGrabacion: true,
             tarjetas: [
               { en: "Red", es: "Rojo", ej: "The apple is red." },
               { en: "Blue", es: "Azul", ej: "My T-shirt is blue." },
@@ -334,11 +388,14 @@
           },
           {
             titulo: "5. Numbers",
+            mostrarTabla1a25: true,
+            soloInglesAudio: true,
+            permitirGrabacion: true,
             tarjetas: [
-              { en: "One (1)", es: "Uno", ej: "I have one phone." },
-              { en: "Two (2)", es: "Dos", ej: "I have two cups of coffee." },
-              { en: "Five (5)", es: "Cinco", ej: "I study five days a week." },
-              { en: "Ten (10)", es: "Diez", ej: "I read ten pages a night." }
+              { en: "One (1)", es: "Uno", hablarTexto: "one", ej: "I have one phone." },
+              { en: "Two (2)", es: "Dos", hablarTexto: "two", ej: "I have two cups of coffee." },
+              { en: "Five (5)", es: "Cinco", hablarTexto: "five", ej: "I study five days a week." },
+              { en: "Ten (10)", es: "Diez", hablarTexto: "ten", ej: "I read ten pages a night." }
             ],
             quizzes: [
               {
@@ -443,6 +500,8 @@
           },
           {
             titulo: "3. Family",
+            soloInglesAudio: true,
+            permitirGrabacion: true,
             tarjetas: [
               { en: "My family", es: "Mi familia", ej: "I spend time with my family on weekends." }
             ],
@@ -471,6 +530,8 @@
           },
           {
             titulo: "4. Colors",
+            soloInglesAudio: true,
+            permitirGrabacion: true,
             tarjetas: [
               { en: "Black and white", es: "Blanco y negro", ej: "I have black and white shoes." }
             ],
@@ -499,8 +560,10 @@
           },
           {
             titulo: "5. Numbers",
+            soloInglesAudio: true,
+            permitirGrabacion: true,
             tarjetas: [
-              { en: "Twenty (20)", es: "Veinte", ej: "I practice English twenty minutes a day." }
+              { en: "Twenty (20)", es: "Veinte", hablarTexto: "twenty", ej: "I practice English twenty minutes a day." }
             ],
             quizzes: [
               {
@@ -598,6 +661,8 @@
           },
           {
             titulo: "3. Family",
+            soloInglesAudio: true,
+            permitirGrabacion: true,
             tarjetas: [
               { en: "Calling my family", es: "Llamar a mi familia", ej: "I like calling my family in the evening." }
             ],
@@ -626,6 +691,8 @@
           },
           {
             titulo: "4. Colors",
+            soloInglesAudio: true,
+            permitirGrabacion: true,
             tarjetas: [
               { en: "Favorite color", es: "Color favorito", ej: "I choose blue as my favorite color." }
             ],
@@ -654,8 +721,10 @@
           },
           {
             titulo: "5. Numbers",
+            soloInglesAudio: true,
+            permitirGrabacion: true,
             tarjetas: [
-              { en: "One hundred (100)", es: "Cien", ej: "I want to learn one hundred new words." }
+              { en: "One hundred (100)", es: "Cien", hablarTexto: "one hundred", ej: "I want to learn one hundred new words." }
             ],
             quizzes: [
               {
@@ -687,12 +756,88 @@
     let seedActual = 0;
     let leccionActual = 0;
     let respuestasLeccion = {};
+    let reconocimientoActivo = null;
 
     function hablar(texto) {
       speechSynthesis.cancel();
       const voz = new SpeechSynthesisUtterance(texto);
       voz.lang = "en-US";
+      voz.rate = 0.95;
       speechSynthesis.speak(voz);
+    }
+
+    function normalizarTexto(txt) {
+      return (txt || "")
+        .toLowerCase()
+        .replace(/-/g, " ")
+        .replace(/[^a-z0-9\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function grabarPronunciacion(objetivoEncoded, feedbackId, btnId) {
+      const objetivo = decodeURIComponent(objetivoEncoded);
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const feedbackEl = document.getElementById(feedbackId);
+      const btnEl = document.getElementById(btnId);
+
+      if (!SpeechRecognition) {
+        if (feedbackEl) {
+          feedbackEl.innerHTML = `<span class="bad">Tu navegador no soporta grabación de voz. Usa Chrome o Edge en HTTPS.</span>`;
+        }
+        return;
+      }
+
+      if (reconocimientoActivo) {
+        try { reconocimientoActivo.stop(); } catch (e) {}
+      }
+
+      const rec = new SpeechRecognition();
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      reconocimientoActivo = rec;
+
+      if (btnEl) {
+        btnEl.classList.add("recording");
+        btnEl.textContent = "Listening...";
+      }
+      if (feedbackEl) {
+        feedbackEl.innerHTML = `Speak <strong>"${objetivo}"</strong> in English...`;
+      }
+
+      rec.onresult = (event) => {
+        const escuchado = event.results[0][0].transcript || "";
+        const normEscuchado = normalizarTexto(escuchado);
+        const normObjetivo = normalizarTexto(objetivo);
+
+        if (normEscuchado === normObjetivo || normEscuchado.includes(normObjetivo)) {
+          feedbackEl.innerHTML = `<span class="ok">Great pronunciation!</span> Heard: "${escuchado}"`;
+        } else {
+          feedbackEl.innerHTML = `<span class="bad">Not quite.</span> Heard: "<strong>${escuchado}</strong>" · Expected: "<strong>${objetivo}</strong>". Try <em>Listen</em> and record again.`;
+        }
+      };
+
+      rec.onerror = (event) => {
+        const msg = event.error === "not-allowed"
+          ? "Microphone permission denied. Allow mic access in your browser."
+          : "Could not hear clearly. Try again.";
+        if (feedbackEl) feedbackEl.innerHTML = `<span class="bad">${msg}</span>`;
+      };
+
+      rec.onend = () => {
+        reconocimientoActivo = null;
+        if (btnEl) {
+          btnEl.classList.remove("recording");
+          btnEl.textContent = "Record";
+        }
+      };
+
+      try {
+        rec.start();
+      } catch (e) {
+        if (feedbackEl) feedbackEl.innerHTML = `<span class="bad">Could not start microphone.</span>`;
+      }
     }
 
     function obtenerTextoCompleto(lec) {
@@ -788,7 +933,6 @@
       const nextBtn = document.getElementById("nextBtn");
       const leccionesActuales = curso[seedActual].lecciones;
 
-      // Botón Previous
       if (leccionActual > 0) {
         prevBtn.disabled = false;
         prevBtn.textContent = `← ${leccionesActuales[leccionActual - 1].titulo}`;
@@ -802,7 +946,6 @@
         prevBtn.textContent = "← Previous";
       }
 
-      // Botón Next
       nextBtn.classList.remove("next-seed");
       if (leccionActual < leccionesActuales.length - 1) {
         nextBtn.disabled = false;
@@ -903,7 +1046,33 @@
         `;
       }
 
-      html += lec.tarjetas.map(t => {
+      if (lec.mostrarTabla1a25) {
+        html += `
+          <div class="card">
+            <h3>Numbers 1 to 25</h3>
+            <p class="resumen-ayuda">Tap <strong>Listen</strong> (English only) or <strong>Record</strong> to check your pronunciation.</p>
+            <div class="numbers-grid">
+              ${NUMEROS_1_A_25.map(item => {
+                const fbId = `fb_num_${item.n}`;
+                const btnId = `btn_num_${item.n}`;
+                return `
+                  <div class="num-item">
+                    <div class="num-top">${item.n}. ${item.en}</div>
+                    <div class="num-es">${item.es}</div>
+                    <div class="num-actions">
+                      <button class="audio-btn" onclick="hablar('${item.en}')">Listen</button>
+                      <button class="mic-btn" id="${btnId}" onclick="grabarPronunciacion('${encodeURIComponent(item.en)}', '${fbId}', '${btnId}')">Record</button>
+                    </div>
+                    <div class="pron-feedback" id="${fbId}"></div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      html += lec.tarjetas.map((t, tIdx) => {
         if (t.id) {
           const valorGuardado = localStorage.getItem("titusseed_" + t.id) || "";
           return `
@@ -925,12 +1094,20 @@
             </div>
           `;
         } else {
+          const textoAudio = lec.soloInglesAudio ? (t.hablarTexto || t.en) : `${t.en}. ${t.ej}`;
+          const objetivoGrabacion = t.hablarTexto || t.en;
+          const fbId = `fb_card_${seedActual}_${index}_${tIdx}`;
+          const btnId = `btn_card_${seedActual}_${index}_${tIdx}`;
           return `
             <div class="card">
               <div class="word">${t.en}</div>
               <div class="traduccion">${t.es}</div>
               <small><i>Example: ${t.ej}</i></small><br>
-              <button class="audio-btn" onclick="hablar('${t.en}. ${t.ej}')">Listen</button>
+              <button class="audio-btn" onclick="hablar('${textoAudio}')">Listen</button>
+              ${lec.permitirGrabacion ? `
+                <button class="mic-btn" id="${btnId}" onclick="grabarPronunciacion('${encodeURIComponent(objetivoGrabacion)}', '${fbId}', '${btnId}')">Record</button>
+                <div class="pron-feedback" id="${fbId}"></div>
+              ` : ""}
             </div>
           `;
         }
