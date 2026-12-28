@@ -77,13 +77,14 @@
     .guardado { font-size: 12px; color: #15803d; margin-left: 8px; }
     .quiz-item + .quiz-item { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
 
-    /* Exámenes finales Seed1 -> Seed2 y Seed2 -> Seed3 */
+    /* Pantalla independiente de exámenes finales */
     .exam-card {
       background: #fffbeb;
       border: 2px solid #f59e0b;
       border-radius: 12px;
-      padding: 20px;
+      padding: 24px;
       margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
     }
     .exam-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .exam-badge {
@@ -95,7 +96,7 @@
       border-radius: 999px;
     }
     .exam-topic { font-size: 12px; color: #64748b; font-weight: bold; margin-bottom: 4px; }
-    .exam-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .exam-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
     .btn-secondary { background: #475569; color: white; font-weight: bold; }
     .btn-success { background: #16a34a; color: white; font-weight: bold; }
 
@@ -180,6 +181,8 @@
     .nav-btn.locked-next { background: #94a3b8; color: #f8fafc; }
     .nav-btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
     .aviso-bloqueo { width: 100%; margin-top: 8px; font-size: 13px; color: #b91c1c; font-weight: bold; }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -193,17 +196,17 @@
   <!-- Selector de Seed1, Seed2, Seed3 -->
   <div class="seeds-menu" id="seedsMenu"></div>
 
-  <!-- Pestañas de lecciones -->
+  <!-- Pestañas de lecciones (ocultas durante el examen) -->
   <div class="menu" id="menu"></div>
 
-  <!-- Contenedor del examen final (Seed1 -> Seed2 o Seed2 -> Seed3) -->
-  <div id="examenFinalContainer"></div>
+  <!-- Vista independiente del examen final -->
+  <div id="examenFinalContainer" class="hidden"></div>
 
-  <!-- Contenido de la lección -->
+  <!-- Contenido de la lección (oculto durante el examen) -->
   <div id="contenido"></div>
 
-  <!-- Botones de navegación inferior -->
-  <div class="lesson-nav">
+  <!-- Botones de navegación inferior (ocultos durante el examen) -->
+  <div class="lesson-nav" id="lessonNav">
     <button class="nav-btn" id="prevBtn" onclick="navegarPaso(-1)">← Previous</button>
     <button class="nav-btn" id="nextBtn" onclick="navegarPaso(1)">Next →</button>
     <div class="aviso-bloqueo" id="avisoBloqueo"></div>
@@ -677,6 +680,13 @@
       }
     }
 
+    function setModoExamen(activo) {
+      document.getElementById("menu").classList.toggle("hidden", activo);
+      document.getElementById("contenido").classList.toggle("hidden", activo);
+      document.getElementById("lessonNav").classList.toggle("hidden", activo);
+      document.getElementById("examenFinalContainer").classList.toggle("hidden", !activo);
+    }
+
     function generarExamen(numSeed) {
       const banco = numSeed === 1 ? BANCO_EXAMEN_SEED1 : BANCO_EXAMEN_SEED2;
       const copia = [...banco];
@@ -694,13 +704,16 @@
         examenActivoSeed = numSeed;
         generarExamen(numSeed);
       }
+      document.getElementById("subtitulo").textContent = `Seed${numSeed} Final Exam · Standalone evaluation (${EXAM_MINIMO}/${EXAM_TOTAL} required)`;
+      setModoExamen(true);
       renderExamenFinal();
-      document.getElementById("examenFinalContainer").scrollIntoView({ behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function cerrarExamenFinal() {
       examenActivoSeed = null;
       document.getElementById("examenFinalContainer").innerHTML = "";
+      setModoExamen(false);
     }
 
     function seleccionarRespuestaExamen(qIdx, elegidaEncoded) {
@@ -752,7 +765,7 @@
         <div class="exam-card">
           <div class="exam-header">
             <div>
-              <h3 style="margin:0; color:#92400e;">Seed${examenActivoSeed} Final Exam (Unlock Seed${targetSeedNum})</h3>
+              <h2 style="margin:0; color:#92400e;">Seed${examenActivoSeed} Final Exam (Unlock Seed${targetSeedNum})</h2>
               <p class="resumen-ayuda" style="margin:4px 0 0 0;">
                 15 random questions from ${descripcion} · Minimum score to pass: <strong>${EXAM_MINIMO} / ${EXAM_TOTAL}</strong>.
               </p>
@@ -786,7 +799,7 @@
           <div class="exam-actions">
             <button class="btn-success" onclick="calificarExamenFinal()">Submit Exam</button>
             <button class="btn-secondary" onclick="abrirExamen(${examenActivoSeed}, true)">New Random Test</button>
-            <button onclick="cerrarExamenFinal()">Close</button>
+            <button onclick="cerrarExamenFinal(); seleccionarSeed(${examenActivoSeed - 1}, true);">← Back to Seed${examenActivoSeed}</button>
             ${aprobado ? `<button class="nav-btn next-seed" onclick="const nextIdx = ${examenActivoSeed}; cerrarExamenFinal(); seleccionarSeed(nextIdx, true);">Enter Seed${targetSeedNum} →</button>` : ""}
           </div>
 
@@ -1216,47 +1229,4 @@
 
       document.getElementById("contenido").innerHTML = html;
       if (tieneEditables) actualizarResumen();
-      actualizarBotonesNavegacion();
-    }
-
-    function revisar(qIdx, opIdx, elegidaEncoded, correctaEncoded) {
-      const elegida = decodeURIComponent(elegidaEncoded);
-      const correcta = decodeURIComponent(correctaEncoded);
-      const res = document.getElementById("resultado_" + qIdx);
-      const item = document.getElementById("quiz_item_" + qIdx);
-      if (!res || !item) return;
-
-      item.querySelectorAll(".option").forEach(btn => btn.classList.remove("selected-ok", "selected-bad"));
-      const btnElegido = document.getElementById(`opt_${qIdx}_${opIdx}`);
-      const esCorrecta = elegida === correcta;
-      respuestasLeccion[qIdx] = { elegida, esCorrecta };
-
-      if (esCorrecta) {
-        if (btnElegido) btnElegido.classList.add("selected-ok");
-        res.innerHTML = `<span class="ok">Correct! Well done.</span>`;
-      } else {
-        if (btnElegido) btnElegido.classList.add("selected-bad");
-        res.innerHTML = `<span class="bad">Try again. The correct answer is: ${correcta}</span>`;
-      }
-      actualizarEstadoPuntaje();
-    }
-
-    const seedsMenu = document.getElementById("seedsMenu");
-    curso.forEach((s, i) => {
-      const btn = document.createElement("button");
-      btn.className = "seed-btn";
-      btn.textContent = s.nombre;
-      btn.onclick = () => {
-        localStorage.setItem("titusseed_leccion", "0");
-        seleccionarSeed(i);
-      };
-      seedsMenu.appendChild(btn);
-    });
-
-    actualizarEstadoSeedsMenu();
-    const seedGuardado = parseInt(localStorage.getItem("titusseed_seed") || "0", 10);
-    const seedValido = seedGuardado < curso.length ? seedGuardado : 0;
-    seleccionarSeed(seedValido, true);
-  </script>
-</body>
-</html>
+      actualizarBotonesNave
