@@ -145,9 +145,19 @@
       color: var(--text-main);
       background: #fcfefe;
     }
+    .oracion-completa:focus {
+      outline: none;
+      border-color: var(--titus-blue);
+      box-shadow: 0 0 0 3px rgba(0, 114, 206, 0.14);
+    }
+
     .audio-btn { background: var(--titus-blue); color: white; border-color: var(--titus-blue); margin-top: 6px; }
+    .audio-btn:hover { background: var(--titus-navy); border-color: var(--titus-navy); }
+
     .mic-btn { background: var(--seed-green); color: white; border-color: var(--seed-green); margin-top: 6px; margin-left: 6px; }
+    .mic-btn:hover { background: var(--seed-green-dark); border-color: var(--seed-green-dark); }
     .mic-btn.past-mic { background: var(--titus-navy); border-color: var(--titus-navy); }
+    .mic-btn.past-mic:hover { background: #00336b; border-color: #00336b; }
     .mic-btn.recording { background: #dc2626; border-color: #dc2626; }
     .pron-feedback { margin-top: 6px; font-size: 13px; min-height: 18px; }
 
@@ -159,6 +169,7 @@
       background: #f5f9fc;
       border: 1px solid var(--border-soft);
     }
+    .option:hover { background: var(--titus-blue-soft); border-color: var(--titus-blue); }
     .option.selected-ok { background: var(--seed-green-soft); border: 1px solid var(--seed-green); color: var(--seed-green-dark); font-weight: bold; }
     .option.selected-bad { background: #fee2e2; border: 1px solid #dc2626; color: #991b1b; }
     .ok { color: var(--seed-green-dark); font-weight: bold; }
@@ -279,10 +290,361 @@
   </div>
 
   <script>
-    /* Mantén aquí tus constantes BANCO_EXAMEN_SEED1, BANCO_EXAMEN_SEED2, NUMEROS_1_A_25, VERBOS_60 y curso */
     const MINIMO_CORRECTAS = 3;
     const EXAM_TOTAL = 15;
     const EXAM_MINIMO = 13;
+
+    const BANCO_EXAMEN_SEED1 = [
+      { tema: "1. Personal Information", pregunta: "How do you say 'Vivo en...' in English?", opciones: ["My name is...", "I live in...", "I am ... years old"], correcta: "I live in..." },
+      { tema: "1. Personal Information", pregunta: "How do you say 'Mi nombre es...' in English?", opciones: ["My name is...", "I work at...", "I live in..."], correcta: "My name is..." },
+      { tema: "1. Personal Information", pregunta: "How do you say 'Tengo ... años' in English?", opciones: ["My name is...", "I am ... years old", "I work as..."], correcta: "I am ... years old" },
+      { tema: "1. Personal Information", pregunta: "How do you say 'Trabajo en / como...' in English?", opciones: ["I work at / as...", "I live in...", "I am ... years old"], correcta: "I work at / as..." },
+      { tema: "2. Hobbies", pregunta: "Complete: I enjoy ___ movies on weekends.", opciones: ["watch", "watching", "watches"], correcta: "watching" },
+      { tema: "2. Hobbies", pregunta: "Complete: I like ___ books.", opciones: ["reading", "read", "reads"], correcta: "reading" },
+      { tema: "2. Hobbies", pregunta: "Complete: I love ___ to music.", opciones: ["listen", "listening", "listens"], correcta: "listening" },
+      { tema: "2. Hobbies", pregunta: "Complete: I like ___ soccer in the park.", opciones: ["play", "plays", "playing"], correcta: "playing" },
+      { tema: "3. Family", pregunta: "What does 'Brother' mean?", opciones: ["Primo", "Hermano", "Tío"], correcta: "Hermano" },
+      { tema: "3. Family", pregunta: "What does 'Sister' mean?", opciones: ["Mamá", "Tía", "Hermana"], correcta: "Hermana" },
+      { tema: "3. Family", pregunta: "What does 'Father' mean?", opciones: ["Papá", "Mamá", "Tío"], correcta: "Papá" },
+      { tema: "3. Family", pregunta: "What does 'Mother' mean?", opciones: ["Abuela", "Mamá", "Papá"], correcta: "Mamá" },
+      { tema: "4. Colors", pregunta: "How do you say 'Azul' in English?", opciones: ["Red", "Blue", "Yellow"], correcta: "Blue" },
+      { tema: "4. Colors", pregunta: "How do you say 'Rojo' in English?", opciones: ["Red", "Green", "Blue"], correcta: "Red" },
+      { tema: "4. Colors", pregunta: "How do you say 'Verde' in English?", opciones: ["Yellow", "Green", "Blue"], correcta: "Green" },
+      { tema: "4. Colors", pregunta: "How do you say 'Amarillo' in English?", opciones: ["Red", "Blue", "Yellow"], correcta: "Yellow" },
+      { tema: "5. Numbers", pregunta: "How do you write the number 5 in English?", opciones: ["Ten", "Five", "Two"], correcta: "Five" },
+      { tema: "5. Numbers", pregunta: "How do you write the number 12 in English?", opciones: ["Twenty", "Twelve", "Two"], correcta: "Twelve" },
+      { tema: "5. Numbers", pregunta: "How do you write the number 18 in English?", opciones: ["Eighteen", "Eighty", "Eight"], correcta: "Eighteen" },
+      { tema: "5. Numbers", pregunta: "How do you write the number 25 in English?", opciones: ["Twenty-five", "Fifteen", "Fifty-two"], correcta: "Twenty-five" }
+    ];
+
+    const BANCO_EXAMEN_SEED2 = [
+      { tema: "1. Los 20 esenciales", pregunta: "What is the past of 'Go'?", opciones: ["Goes", "Went", "Gone"], correcta: "Went" },
+      { tema: "1. Los 20 esenciales", pregunta: "What is the past of 'Have'?", opciones: ["Has", "Had", "Haved"], correcta: "Had" },
+      { tema: "1. Los 20 esenciales", pregunta: "What is the past of 'Think'?", opciones: ["Thought", "Thinked", "Thaught"], correcta: "Thought" },
+      { tema: "1. Los 20 esenciales", pregunta: "What is the final -ed sound of 'Worked'?", opciones: ["/t/", "/d/", "/ɪd/"], correcta: "/t/" },
+      { tema: "1. Los 20 esenciales", pregunta: "What is the final -ed sound of 'Needed'?", opciones: ["/t/", "/d/", "/ɪd/"], correcta: "/ɪd/" },
+      { tema: "1. Los 20 esenciales", pregunta: "What is the past of 'Make'?", opciones: ["Maked", "Made", "Make"], correcta: "Made" },
+      { tema: "1. Los 20 esenciales", pregunta: "What does 'Find' mean in Spanish?", opciones: ["Encontrar", "Pensar", "Dar"], correcta: "Encontrar" },
+      { tema: "2. Conversaciones cotidianas", pregunta: "What is the past of 'Speak'?", opciones: ["Speaked", "Spoke", "Spoken"], correcta: "Spoke" },
+      { tema: "2. Conversaciones cotidianas", pregunta: "What is the final -ed sound of 'Asked'?", opciones: ["/t/", "/d/", "/ɪd/"], correcta: "/t/" },
+      { tema: "2. Conversaciones cotidianas", pregunta: "What is the past of 'Understand'?", opciones: ["Understood", "Understanded", "Understod"], correcta: "Understood" },
+      { tema: "2. Conversaciones cotidianas", pregunta: "What is the final -ed sound of 'Started'?", opciones: ["/t/", "/d/", "/ɪd/"], correcta: "/ɪd/" },
+      { tema: "2. Conversaciones cotidianas", pregunta: "What is the final -ed sound of 'Called'?", opciones: ["/t/", "/d/", "/ɪd/"], correcta: "/d/" },
+      { tema: "2. Conversaciones cotidianas", pregunta: "What is the past of 'Forget'?", opciones: ["Forgetted", "Forgot", "Forgoten"], correcta: "Forgot" },
+      { tema: "2. Conversaciones cotidianas", pregunta: "What does 'Bring' mean in Spanish?", opciones: ["Traer", "Poner", "Mantener"], correcta: "Traer" },
+      { tema: "3. Actividades y situaciones diarias", pregunta: "What is the past of 'Buy'?", opciones: ["Buyed", "Bought", "Bough"], correcta: "Bought" },
+      { tema: "3. Actividades y situaciones diarias", pregunta: "What is the final -ed sound of 'Waited'?", opciones: ["/t/", "/d/", "/ɪd/"], correcta: "/ɪd/" },
+      { tema: "3. Actividades y situaciones diarias", pregunta: "What is the past of 'Write'?", opciones: ["Writed", "Wrote", "Written"], correcta: "Wrote" },
+      { tema: "3. Actividades y situaciones diarias", pregunta: "What is the final -ed sound of 'Listened'?", opciones: ["/t/", "/d/", "/ɪd/"], correcta: "/d/" },
+      { tema: "3. Actividades y situaciones diarias", pregunta: "What is the past of 'Drive'?", opciones: ["Drived", "Drove", "Driven"], correcta: "Drove" },
+      { tema: "3. Actividades y situaciones diarias", pregunta: "What is the final -ed sound of 'Watched'?", opciones: ["/t/", "/d/", "/ɪd/"], correcta: "/t/" }
+    ];
+
+    const NUMEROS_1_A_25 = [
+      { n: 1, en: "one", es: "uno" }, { n: 2, en: "two", es: "dos" }, { n: 3, en: "three", es: "tres" },
+      { n: 4, en: "four", es: "cuatro" }, { n: 5, en: "five", es: "cinco" }, { n: 6, en: "six", es: "seis" },
+      { n: 7, en: "seven", es: "siete" }, { n: 8, en: "eight", es: "ocho" }, { n: 9, en: "nine", es: "nueve" },
+      { n: 10, en: "ten", es: "diez" }, { n: 11, en: "eleven", es: "once" }, { n: 12, en: "twelve", es: "doce" },
+      { n: 13, en: "thirteen", es: "trece" }, { n: 14, en: "fourteen", es: "catorce" }, { n: 15, en: "fifteen", es: "quince" },
+      { n: 16, en: "sixteen", es: "dieciséis" }, { n: 17, en: "seventeen", es: "diecisiete" }, { n: 18, en: "eighteen", es: "dieciocho" },
+      { n: 19, en: "nineteen", es: "diecinueve" }, { n: 20, en: "twenty", es: "veinte" }, { n: 21, en: "twenty-one", es: "veintiuno" },
+      { n: 22, en: "twenty-two", es: "veintidós" }, { n: 23, en: "twenty-three", es: "veintitrés" }, { n: 24, en: "twenty-four", es: "veinticuatro" },
+      { n: 25, en: "twenty-five", es: "veinticinco" }
+    ];
+
+    const VERBOS_60 = [
+      { n: 1, bloque: 1, present: "Be", past: "Was / Were", pastAudio: "was, were", pastTargets: ["was", "were"], es: "Ser / Estar", regular: false, sound: "" },
+      { n: 2, bloque: 1, present: "Have", past: "Had", pastAudio: "had", es: "Tener", regular: false, sound: "" },
+      { n: 3, bloque: 1, present: "Do", past: "Did", pastAudio: "did", es: "Hacer", regular: false, sound: "" },
+      { n: 4, bloque: 1, present: "Go", past: "Went", pastAudio: "went", es: "Ir", regular: false, sound: "" },
+      { n: 5, bloque: 1, present: "Get", past: "Got", pastAudio: "got", es: "Obtener", regular: false, sound: "" },
+      { n: 6, bloque: 1, present: "Make", past: "Made", pastAudio: "made", es: "Hacer / Crear", regular: false, sound: "" },
+      { n: 7, bloque: 1, present: "Know", past: "Knew", pastAudio: "knew", es: "Saber / Conocer", regular: false, sound: "" },
+      { n: 8, bloque: 1, present: "Think", past: "Thought", pastAudio: "thought", es: "Pensar", regular: false, sound: "" },
+      { n: 9, bloque: 1, present: "Want", past: "Wanted", pastAudio: "wanted", es: "Querer", regular: true, sound: "/ɪd/" },
+      { n: 10, bloque: 1, present: "Need", past: "Needed", pastAudio: "needed", es: "Necesitar", regular: true, sound: "/ɪd/" },
+      { n: 11, bloque: 1, present: "Say", past: "Said", pastAudio: "said", es: "Decir", regular: false, sound: "" },
+      { n: 12, bloque: 1, present: "Tell", past: "Told", pastAudio: "told", es: "Contar / Decir", regular: false, sound: "" },
+      { n: 13, bloque: 1, present: "See", past: "Saw", pastAudio: "saw", es: "Ver", regular: false, sound: "" },
+      { n: 14, bloque: 1, present: "Come", past: "Came", pastAudio: "came", es: "Venir", regular: false, sound: "" },
+      { n: 15, bloque: 1, present: "Take", past: "Took", pastAudio: "took", es: "Tomar / Llevar", regular: false, sound: "" },
+      { n: 16, bloque: 1, present: "Give", past: "Gave", pastAudio: "gave", es: "Dar", regular: false, sound: "" },
+      { n: 17, bloque: 1, present: "Find", past: "Found", pastAudio: "found", es: "Encontrar", regular: false, sound: "" },
+      { n: 18, bloque: 1, present: "Use", past: "Used", pastAudio: "used", es: "Usar", regular: true, sound: "/d/" },
+      { n: 19, bloque: 1, present: "Work", past: "Worked", pastAudio: "worked", es: "Trabajar", regular: true, sound: "/t/" },
+      { n: 20, bloque: 1, present: "Feel", past: "Felt", pastAudio: "felt", es: "Sentir", regular: false, sound: "" },
+      { n: 21, bloque: 2, present: "Speak", past: "Spoke", pastAudio: "spoke", es: "Hablar", regular: false, sound: "" },
+      { n: 22, bloque: 2, present: "Talk", past: "Talked", pastAudio: "talked", es: "Conversar", regular: true, sound: "/t/" },
+      { n: 23, bloque: 2, present: "Ask", past: "Asked", pastAudio: "asked", es: "Preguntar", regular: true, sound: "/t/" },
+      { n: 24, bloque: 2, present: "Answer", past: "Answered", pastAudio: "answered", es: "Responder", regular: true, sound: "/d/" },
+      { n: 25, bloque: 2, present: "Help", past: "Helped", pastAudio: "helped", es: "Ayudar", regular: true, sound: "/t/" },
+      { n: 26, bloque: 2, present: "Call", past: "Called", pastAudio: "called", es: "Llamar", regular: true, sound: "/d/" },
+      { n: 27, bloque: 2, present: "Try", past: "Tried", pastAudio: "tried", es: "Intentar", regular: true, sound: "/d/" },
+      { n: 28, bloque: 2, present: "Like", past: "Liked", pastAudio: "liked", es: "Gustar", regular: true, sound: "/t/" },
+      { n: 29, bloque: 2, present: "Love", past: "Loved", pastAudio: "loved", es: "Amar / Encantar", regular: true, sound: "/d/" },
+      { n: 30, bloque: 2, present: "Learn", past: "Learned", pastAudio: "learned", es: "Aprender", regular: true, sound: "/d/" },
+      { n: 31, bloque: 2, present: "Study", past: "Studied", pastAudio: "studied", es: "Estudiar", regular: true, sound: "/d/" },
+      { n: 32, bloque: 2, present: "Understand", past: "Understood", pastAudio: "understood", es: "Entender", regular: false, sound: "" },
+      { n: 33, bloque: 2, present: "Remember", past: "Remembered", pastAudio: "remembered", es: "Recordar", regular: true, sound: "/d/" },
+      { n: 34, bloque: 2, present: "Forget", past: "Forgot", pastAudio: "forgot", es: "Olvidar", regular: false, sound: "" },
+      { n: 35, bloque: 2, present: "Start", past: "Started", pastAudio: "started", es: "Comenzar", regular: true, sound: "/ɪd/" },
+      { n: 36, bloque: 2, present: "Finish", past: "Finished", pastAudio: "finished", es: "Terminar", regular: true, sound: "/t/" },
+      { n: 37, bloque: 2, present: "Leave", past: "Left", pastAudio: "left", es: "Salir / Dejar", regular: false, sound: "" },
+      { n: 38, bloque: 2, present: "Put", past: "Put", pastAudio: "put", es: "Poner", regular: false, sound: "" },
+      { n: 39, bloque: 2, present: "Keep", past: "Kept", pastAudio: "kept", es: "Mantener", regular: false, sound: "" },
+      { n: 40, bloque: 2, present: "Bring", past: "Brought", pastAudio: "brought", es: "Traer", regular: false, sound: "" },
+      { n: 41, bloque: 3, present: "Eat", past: "Ate", pastAudio: "ate", es: "Comer", regular: false, sound: "" },
+      { n: 42, bloque: 3, present: "Drink", past: "Drank", pastAudio: "drank", es: "Beber", regular: false, sound: "" },
+      { n: 43, bloque: 3, present: "Buy", past: "Bought", pastAudio: "bought", es: "Comprar", regular: false, sound: "" },
+      { n: 44, bloque: 3, present: "Pay", past: "Paid", pastAudio: "paid", es: "Pagar", regular: false, sound: "" },
+      { n: 45, bloque: 3, present: "Sleep", past: "Slept", pastAudio: "slept", es: "Dormir", regular: false, sound: "" },
+      { n: 46, bloque: 3, present: "Wake up", past: "Woke up", pastAudio: "woke up", es: "Despertarse", regular: false, sound: "" },
+      { n: 47, bloque: 3, present: "Drive", past: "Drove", pastAudio: "drove", es: "Conducir", regular: false, sound: "" },
+      { n: 48, bloque: 3, present: "Walk", past: "Walked", pastAudio: "walked", es: "Caminar", regular: true, sound: "/t/" },
+      { n: 49, bloque: 3, present: "Run", past: "Ran", pastAudio: "ran", es: "Correr", regular: false, sound: "" },
+      { n: 50, bloque: 3, present: "Live", past: "Lived", pastAudio: "lived", es: "Vivir", regular: true, sound: "/d/" },
+      { n: 51, bloque: 3, present: "Move", past: "Moved", pastAudio: "moved", es: "Mover / Mudarse", regular: true, sound: "/d/" },
+      { n: 52, bloque: 3, present: "Wait", past: "Waited", pastAudio: "waited", es: "Esperar", regular: true, sound: "/ɪd/" },
+      { n: 53, bloque: 3, present: "Open", past: "Opened", pastAudio: "opened", es: "Abrir", regular: true, sound: "/d/" },
+      { n: 54, bloque: 3, present: "Close", past: "Closed", pastAudio: "closed", es: "Cerrar", regular: true, sound: "/d/" },
+      { n: 55, bloque: 3, present: "Watch", past: "Watched", pastAudio: "watched", es: "Ver / Observar", regular: true, sound: "/t/" },
+      { n: 56, bloque: 3, present: "Look", past: "Looked", pastAudio: "looked", es: "Mirar", regular: true, sound: "/t/" },
+      { n: 57, bloque: 3, present: "Listen", past: "Listened", pastAudio: "listened", es: "Escuchar", regular: true, sound: "/d/" },
+      { n: 58, bloque: 3, present: "Read", past: "Read", pastAudio: "read", es: "Leer", regular: false, sound: "" },
+      { n: 59, bloque: 3, present: "Write", past: "Wrote", pastAudio: "wrote", es: "Escribir", regular: false, sound: "" },
+      { n: 60, bloque: 3, present: "Meet", past: "Met", pastAudio: "met", es: "Conocer / Reunirse", regular: false, sound: "" }
+    ];
+
+    const curso = [
+      {
+        nombre: "Seed1",
+        descripcion: "Seed1 · English foundations from scratch (First person: I)",
+        lecciones: [
+          {
+            titulo: "1. Personal Information",
+            permitirGrabacion: true,
+            tarjetas: [
+              { id: "intro_nombre", en: "My name is...", es: "Mi nombre es...", placeholder: "Write the full sentence: My name is..." },
+              { id: "intro_edad", en: "I am ... years old", es: "Tengo ... años", placeholder: "Write the full sentence: I am ... years old." },
+              { id: "intro_vivo", en: "I live in...", es: "Vivo en...", placeholder: "Write the full sentence: I live in..." },
+              { id: "intro_trabajo", en: "I work at / as...", es: "Trabajo en / como...", placeholder: "Write the full sentence: I work at / as..." }
+            ],
+            quizzes: [
+              { pregunta: "1. How do you say 'Vivo en...' in English?", opciones: ["My name is...", "I live in...", "I am ... years old"], correcta: "I live in..." },
+              { pregunta: "2. How do you say 'Mi nombre es...' in English?", opciones: ["My name is...", "I work at...", "I live in..."], correcta: "My name is..." },
+              { pregunta: "3. How do you say 'Tengo ... años' in English?", opciones: ["My name is...", "I am ... years old", "I work as..."], correcta: "I am ... years old" },
+              { pregunta: "4. How do you say 'Trabajo en / como...' in English?", opciones: ["I work at / as...", "I live in...", "I am ... years old"], correcta: "I work at / as..." }
+            ]
+          },
+          {
+            titulo: "2. Hobbies",
+            permitirGrabacion: true,
+            regla: {
+              titulo: "Grammar Tip: I + like / love / enjoy + verb with -ING",
+              texto: "When you talk about your hobbies with <strong>I like</strong>, <strong>I love</strong>, or <strong>I enjoy</strong>, add <strong>-ING</strong> to the next verb.<br><em>Examples:</em> I <strong>like reading</strong> books · I <strong>love listening</strong> to music · I <strong>enjoy watching</strong> movies."
+            },
+            tarjetas: [
+              { en: "Reading books", es: "Leer libros", ej: "I like reading books." },
+              { en: "Listening to music", es: "Escuchar música", ej: "I love listening to music." },
+              { en: "Watching movies", es: "Ver películas", ej: "I enjoy watching movies on weekends." },
+              { en: "Playing soccer", es: "Jugar fútbol", ej: "I like playing soccer in the park." }
+            ],
+            quizzes: [
+              { pregunta: "1. Complete: I enjoy ___ movies on weekends.", opciones: ["watch", "watching", "watches"], correcta: "watching" },
+              { pregunta: "2. Complete: I like ___ books.", opciones: ["reading", "read", "reads"], correcta: "reading" },
+              { pregunta: "3. Complete: I love ___ to music.", opciones: ["listen", "listening", "listens"], correcta: "listening" },
+              { pregunta: "4. Complete: I like ___ soccer in the park.", opciones: ["play", "plays", "playing"], correcta: "playing" }
+            ]
+          },
+          {
+            titulo: "3. Family",
+            soloInglesAudio: true,
+            permitirGrabacion: true,
+            tarjetas: [
+              { en: "Mother", es: "Madre", ej: "I visit my mother on Sundays." },
+              { en: "Father", es: "Padre", ej: "I talk to my father every day." },
+              { en: "Brother", es: "Hermano", ej: "I play videogames with my brother." },
+              { en: "Sister", es: "Hermana", ej: "I dance with my sister." }
+            ],
+            quizzes: [
+              { pregunta: "1. What does 'Brother' mean?", opciones: ["Primo", "Hermano", "Tío"], correcta: "Hermano" },
+              { pregunta: "2. What does 'Sister' mean?", opciones: ["Mamá", "Tía", "Hermana"], correcta: "Hermana" },
+              { pregunta: "3. What does 'Father' mean?", opciones: ["Papá", "Mamá", "Tío"], correcta: "Papá" },
+              { pregunta: "4. What does 'Mother' mean?", opciones: ["Abuela", "Mamá", "Papá"], correcta: "Mamá" }
+            ]
+          },
+          {
+            titulo: "4. Colors",
+            soloInglesAudio: true,
+            permitirGrabacion: true,
+            tarjetas: [
+              { en: "Red", es: "Rojo", ej: "The apple is red." },
+              { en: "Blue", es: "Azul", ej: "My T-shirt is blue." },
+              { en: "Green", es: "Verde", ej: "The trees are green." },
+              { en: "Yellow", es: "Amarillo", ej: "My coffee mug is yellow." }
+            ],
+            quizzes: [
+              { pregunta: "1. How do you say 'Azul' in English?", opciones: ["Red", "Blue", "Yellow"], correcta: "Blue" },
+              { pregunta: "2. How do you say 'Rojo' in English?", opciones: ["Red", "Green", "Blue"], correcta: "Red" },
+              { pregunta: "3. How do you say 'Verde' in English?", opciones: ["Yellow", "Green", "Blue"], correcta: "Green" },
+              { pregunta: "4. How do you say 'Amarillo' in English?", opciones: ["Red", "Blue", "Yellow"], correcta: "Yellow" }
+            ]
+          },
+          {
+            titulo: "5. Numbers",
+            mostrarTabla1a25: true,
+            ocultarTarjetas: true,
+            soloInglesAudio: true,
+            permitirGrabacion: true,
+            tarjetas: [],
+            quizzes: [
+              { pregunta: "1. How do you write the number 5 in English?", opciones: ["Ten", "Five", "Two"], correcta: "Five" },
+              { pregunta: "2. How do you write the number 1 in English?", opciones: ["One", "Two", "Ten"], correcta: "One" },
+              { pregunta: "3. How do you write the number 2 in English?", opciones: ["Five", "Two", "One"], correcta: "Two" },
+              { pregunta: "4. How do you write the number 10 in English?", opciones: ["Ten", "Five", "One"], correcta: "Ten" }
+            ]
+          }
+        ]
+      },
+      {
+        nombre: "Seed2",
+        descripcion: "Seed2 · 60 most common verbs (Present, Past & -ed sounds)",
+        lecciones: [
+          {
+            titulo: "1. Los 20 esenciales",
+            bloqueVerbos: 1,
+            ocultarTarjetas: true,
+            regla: {
+              titulo: "Regular Past Sounds: /t/, /d/, /ɪd/",
+              texto: "Tap <strong>Present</strong> or <strong>Past</strong> to listen (English only), and use <strong>Record</strong> (present) or <strong>Record Past</strong> (past) to practice both forms."
+            },
+            tarjetas: [],
+            quizzes: [
+              { pregunta: "1. What is the past of 'Go'?", opciones: ["Goes", "Went", "Gone"], correcta: "Went" },
+              { pregunta: "2. What is the past of 'Have'?", opciones: ["Has", "Had", "Haved"], correcta: "Had" },
+              { pregunta: "3. What is the final -ed sound of 'Worked'?", opciones: ["/t/", "/d/", "/ɪd/"], correcta: "/t/" },
+              { pregunta: "4. What is the final -ed sound of 'Needed'?", opciones: ["/t/", "/d/", "/ɪd/"], correcta: "/ɪd/" }
+            ]
+          },
+          {
+            titulo: "2. Conversaciones cotidianas",
+            bloqueVerbos: 2,
+            ocultarTarjetas: true,
+            regla: {
+              titulo: "Everyday Conversations · Verbs 21–40",
+              texto: "Practice speaking both <strong>Present</strong> and <strong>Past</strong> forms out loud. Notice how <strong>/d/</strong> is common in verbs like <em>called, tried, loved, learned, studied</em>."
+            },
+            tarjetas: [],
+            quizzes: [
+              { pregunta: "1. What is the past of 'Speak'?", opciones: ["Speaked", "Spoke", "Spoken"], correcta: "Spoke" },
+              { pregunta: "2. What is the final -ed sound of 'Asked'?", opciones: ["/t/", "/d/", "/ɪd/"], correcta: "/t/" },
+              { pregunta: "3. What is the past of 'Understand'?", opciones: ["Understood", "Understanded", "Understod"], correcta: "Understood" },
+              { pregunta: "4. What is the final -ed sound of 'Started'?", opciones: ["/t/", "/d/", "/ɪd/"], correcta: "/ɪd/" }
+            ]
+          },
+          {
+            titulo: "3. Actividades y situaciones diarias",
+            bloqueVerbos: 3,
+            ocultarTarjetas: true,
+            regla: {
+              titulo: "Daily Activities · Verbs 41–60",
+              texto: "Notice irregular verbs like <em>ate, bought, slept, woke up, drove, wrote</em> alongside regular verbs like <em>walked (/t/), lived (/d/), waited (/ɪd/)</em>."
+            },
+            tarjetas: [],
+            quizzes: [
+              { pregunta: "1. What is the past of 'Buy'?", opciones: ["Buyed", "Bought", "Bough"], correcta: "Bought" },
+              { pregunta: "2. What is the final -ed sound of 'Waited'?", opciones: ["/t/", "/d/", "/ɪd/"], correcta: "/ɪd/" },
+              { pregunta: "3. What is the past of 'Write'?", opciones: ["Writed", "Wrote", "Written"], correcta: "Wrote" },
+              { pregunta: "4. What is the final -ed sound of 'Listened'?", opciones: ["/t/", "/d/", "/ɪd/"], correcta: "/d/" }
+            ]
+          }
+        ]
+      },
+      {
+        nombre: "Seed3",
+        descripcion: "Seed3 · Verb tenses in extended sentences (10–12 words)",
+        lecciones: [
+          {
+            titulo: "1. Simple Future (Will and Going to)",
+            ocultarTarjetas: true,
+            regla: {
+              titulo: "Grammar: Simple Future (Will & Be Going To)",
+              texto: "Use <strong>will</strong> for spontaneous decisions, promises, or predictions; use <strong>am/is/are going to</strong> for plans and intentions.",
+              cols: [
+                "<strong>Positive:</strong> Subject + will + verb / Subject + am/is/are + going to + verb.",
+                "<strong>Negative:</strong> Subject + will not (won't) + verb / Subject + am/is/are + not going to + verb.",
+                "<strong>Questions:</strong> Will + subject + verb? / Am/Is/Are + subject + going to + verb?"
+              ]
+            },
+            ejemplos: [
+              { tipo: "Positive (Will)", en: "The doctor will call you tomorrow morning to confirm your lab results.", es: "El médico te llamará mañana por la mañana para confirmar tus resultados.", verb: "call" },
+              { tipo: "Negative (Going to)", en: "My sister is not going to buy a new car this year.", es: "Mi hermana no va a comprar un auto nuevo este año.", verb: "buy" },
+              { tipo: "Question (Will)", en: "Will the dog remember our voices after two weeks at the clinic?", es: "¿Recordará el perro nuestras voces después de dos semanas en la clínica?", verb: "remember" }
+            ],
+            inputId: "seed3_future_custom",
+            placeholder: "Write your own 10–12 word future sentence (pronoun, name, profession, or animal)...",
+            tarjetas: [],
+            quizzes: [
+              { pregunta: "1. Which form fits a planned intention?", opciones: ["going to + verb", "will + -ed", "did + verb"], correcta: "going to + verb" },
+              { pregunta: "2. How do you make 'will' negative?", opciones: ["don't will", "won't", "not will"], correcta: "won't" },
+              { pregunta: "3. Where does 'Will' go in a question?", opciones: ["After the verb", "Before the subject", "At the end"], correcta: "Before the subject" }
+            ]
+          },
+          {
+            titulo: "2. Simple Present and Present Progressive",
+            ocultarTarjetas: true,
+            regla: {
+              titulo: "Grammar: Simple Present vs. Present Progressive",
+              texto: "Use <strong>Simple Present</strong> for habits/routines; use <strong>Present Progressive</strong> (be + verb-ing) for actions happening right now.",
+              cols: [
+                "<strong>Positive:</strong> She works / She is working.",
+                "<strong>Negative:</strong> She does not work / She is not working.",
+                "<strong>Questions:</strong> Does she work? / Is she working?"
+              ]
+            },
+            ejemplos: [
+              { tipo: "Positive (Simple Present)", en: "Every weekday the teacher explains new grammar rules to her bilingual students.", es: "Cada día de semana la maestra explica nuevas reglas a sus estudiantes.", verb: "explain / help" },
+              { tipo: "Negative (Present Progressive)", en: "Carlos is not sleeping right now because he is finishing his report.", es: "Carlos no está dormido ahora mismo porque está terminando su reporte.", verb: "sleep / finish" },
+              { tipo: "Question (Present Progressive)", en: "Is the cat waiting by the kitchen door for its dinner tonight?", es: "¿Está el gato esperando junto a la puerta de la cocina su cena?", verb: "wait" }
+            ],
+            inputId: "seed3_present_custom",
+            placeholder: "Write your own 10–12 word present sentence (pronoun, name, profession, or animal)...",
+            tarjetas: [],
+            quizzes: [
+              { pregunta: "1. Which tense describes a habit?", opciones: ["Simple Present", "Present Progressive", "Future with going to"], correcta: "Simple Present" },
+              { pregunta: "2. Which form is used for 'right now'?", opciones: ["am/is/are + verb-ing", "did + verb", "will + verb"], correcta: "am/is/are + verb-ing" },
+              { pregunta: "3. Complete: ___ the nurse answer calls every day?", opciones: ["Do", "Does", "Is"], correcta: "Does" }
+            ]
+          },
+          {
+            titulo: "3. Simple Past and Past Progressive",
+            ocultarTarjetas: true,
+            regla: {
+              titulo: "Grammar: Simple Past vs. Past Progressive",
+              texto: "Use <strong>Simple Past</strong> for completed past actions; use <strong>Past Progressive</strong> (was/were + verb-ing) for ongoing past actions.",
+              cols: [
+                "<strong>Positive:</strong> They walked / They were walking.",
+                "<strong>Negative:</strong> They did not walk / They were not walking.",
+                "<strong>Questions:</strong> Did they walk? / Were they walking?"
+              ]
+            },
+            ejemplos: [
+              { tipo: "Positive (Past Progressive)", en: "The engineers were testing the new system when the power went out.", es: "Los ingenieros estaban probando el sistema nuevo cuando se fue la luz.", verb: "work / go" },
+              { tipo: "Negative (Simple Past)", en: "Sofia did not forget her keys on the table before leaving home.", es: "Sofía no olvidó sus llaves en la mesa antes de salir de casa.", verb: "forget / leave" },
+              { tipo: "Question (Past Progressive)", en: "Were the puppies running across the garden while we drank our coffee?", es: "¿Estaban los cachorros corriendo por el jardín mientras tomábamos nuestro café?", verb: "run / drink" }
+            ],
+            inputId: "seed3_past_custom",
+            placeholder: "Write your own 10–12 word past sentence (pronoun, name, profession, or animal)...",
+            tarjetas: [],
+            quizzes: [
+              { pregunta: "1. Which tense shows a completed past action?", opciones: ["Simple Past", "Past Progressive", "Simple Present"], correcta: "Simple Past" },
+              { pregunta: "2. Which auxiliary starts a Simple Past question?", opciones: ["Did", "Does", "Will"], correcta: "Did" },
+              { pregunta: "3. Complete: The birds ___ singing when I woke up.", opciones: ["was", "were", "did"], correcta: "were" }
+            ]
+          }
+        ]
+      }
+    ];
 
     let seedActual = 0;
     let leccionActual = 0;
@@ -321,6 +683,247 @@
       localStorage.setItem("titusseed_leccion", "0");
       actualizarEstadoSeedsMenu();
       seleccionarSeed(0);
+    }
+
+    function hablar(texto) {
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const voz = new SpeechSynthesisUtterance(texto);
+      voz.lang = "en-US";
+      voz.rate = 0.95;
+      speechSynthesis.speak(voz);
+    }
+
+    function normalizarTexto(txt) {
+      return (txt || "")
+        .toLowerCase()
+        .replace(/-/g, " ")
+        .replace(/[^a-z0-9\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function obtenerObjetivoPersonalInfo(id, respaldo) {
+      const input = document.getElementById("input_" + id);
+      const escrito = input ? input.value.trim() : (localStorage.getItem("titusseed_" + id) || "").trim();
+      return escrito || respaldo;
+    }
+
+    function grabarPronunciacion(objetivoEncoded, feedbackId, btnId, inputId = "", alternativasEncoded = "", labelBtn = "Record") {
+      if (!seedDesbloqueado(seedActual)) return;
+      let objetivo = decodeURIComponent(objetivoEncoded);
+      if (inputId) objetivo = obtenerObjetivoPersonalInfo(inputId, objetivo);
+
+      const alternativas = alternativasEncoded
+        ? decodeURIComponent(alternativasEncoded).split("|").filter(Boolean)
+        : [objetivo];
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const feedbackEl = document.getElementById(feedbackId);
+      const btnEl = document.getElementById(btnId);
+
+      if (!SpeechRecognition) {
+        if (feedbackEl) {
+          feedbackEl.innerHTML = `<span class="bad">Tu navegador no soporta grabación de voz. Usa Chrome o Edge en HTTPS.</span>`;
+        }
+        return;
+      }
+
+      if (reconocimientoActivo) {
+        try { reconocimientoActivo.stop(); } catch (e) {}
+      }
+
+      const rec = new SpeechRecognition();
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      reconocimientoActivo = rec;
+
+      if (btnEl) {
+        btnEl.classList.add("recording");
+        btnEl.textContent = "Listening...";
+      }
+      if (feedbackEl) {
+        feedbackEl.innerHTML = `Speak <strong>"${objetivo}"</strong> in English...`;
+      }
+
+      rec.onresult = (event) => {
+        const escuchado = event.results[0][0].transcript || "";
+        const normEscuchado = normalizarTexto(escuchado);
+        const match = alternativas.some(alt => {
+          const normAlt = normalizarTexto(alt);
+          return normEscuchado === normAlt || normEscuchado.includes(normAlt);
+        });
+
+        if (match) {
+          feedbackEl.innerHTML = `<span class="ok">Great pronunciation!</span> Heard: "${escuchado}"`;
+        } else {
+          feedbackEl.innerHTML = `<span class="bad">Not quite.</span> Heard: "<strong>${escuchado}</strong>" · Expected: "<strong>${objetivo}</strong>". Try <em>Listen</em> and record again.`;
+        }
+      };
+
+      rec.onerror = (event) => {
+        const msg = event.error === "not-allowed"
+          ? "Microphone permission denied. Allow mic access in your browser."
+          : "Could not hear clearly. Try again.";
+        if (feedbackEl) feedbackEl.innerHTML = `<span class="bad">${msg}</span>`;
+      };
+
+      rec.onend = () => {
+        reconocimientoActivo = null;
+        if (btnEl) {
+          btnEl.classList.remove("recording");
+          btnEl.textContent = labelBtn;
+        }
+      };
+
+      try {
+        rec.start();
+      } catch (e) {
+        if (feedbackEl) feedbackEl.innerHTML = `<span class="bad">Could not start microphone.</span>`;
+      }
+    }
+
+    function setModoExamen(activo) {
+      document.getElementById("menu").classList.toggle("hidden", activo);
+      document.getElementById("contenido").classList.toggle("hidden", activo);
+      document.getElementById("lessonNav").classList.toggle("hidden", activo);
+      document.getElementById("examenFinalContainer").classList.toggle("hidden", !activo);
+    }
+
+    function generarExamen(numSeed) {
+      const banco = numSeed === 1 ? BANCO_EXAMEN_SEED1 : BANCO_EXAMEN_SEED2;
+      const copia = [...banco];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      preguntasExamen = copia.slice(0, EXAM_TOTAL);
+      respuestasExamen = {};
+      examenEnviado = false;
+    }
+
+    function abrirExamen(numSeed, forzarNuevo = false) {
+      if (numSeed === 2 && !seedAprobado(1)) {
+        abrirExamen(1, true);
+        return;
+      }
+      document.getElementById("appShell").classList.remove("seed-readonly");
+      document.getElementById("lockBannerContainer").classList.add("hidden");
+      if (forzarNuevo || examenActivoSeed !== numSeed || preguntasExamen.length === 0) {
+        examenActivoSeed = numSeed;
+        generarExamen(numSeed);
+      }
+      document.getElementById("subtitulo").textContent = `Seed${numSeed} Final Exam · Standalone evaluation (${EXAM_MINIMO}/${EXAM_TOTAL} required)`;
+      setModoExamen(true);
+      renderExamenFinal();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function cerrarExamenFinal() {
+      examenActivoSeed = null;
+      document.getElementById("examenFinalContainer").innerHTML = "";
+      setModoExamen(false);
+    }
+
+    function seleccionarRespuestaExamen(qIdx, elegidaEncoded) {
+      respuestasExamen[qIdx] = decodeURIComponent(elegidaEncoded);
+      renderExamenFinal();
+    }
+
+    function calificarExamenFinal() {
+      const respondidas = Object.keys(respuestasExamen).length;
+      if (respondidas < EXAM_TOTAL) {
+        alert(`Please answer all ${EXAM_TOTAL} questions first (${respondidas}/${EXAM_TOTAL} answered).`);
+        return;
+      }
+
+      let correctas = 0;
+      preguntasExamen.forEach((q, idx) => {
+        if (respuestasExamen[idx] === q.correcta) correctas++;
+      });
+
+      examenEnviado = true;
+      if (correctas >= EXAM_MINIMO) {
+        localStorage.setItem(`titusseed_seed${examenActivoSeed}_passed`, "true");
+        actualizarEstadoSeedsMenu();
+      }
+      renderExamenFinal(correctas);
+    }
+
+    function renderExamenFinal(puntajeCalculado = null) {
+      const container = document.getElementById("examenFinalContainer");
+      if (!examenActivoSeed) {
+        container.innerHTML = "";
+        return;
+      }
+
+      const targetSeedNum = examenActivoSeed + 1;
+      const descripcion = examenActivoSeed === 1 ? "Sections 1–5" : "All 60 verbs (Blocks 1–3)";
+      let correctas = puntajeCalculado;
+
+      if (correctas === null && examenEnviado) {
+        correctas = 0;
+        preguntasExamen.forEach((q, idx) => {
+          if (respuestasExamen[idx] === q.correcta) correctas++;
+        });
+      }
+
+      const aprobado = correctas !== null && correctas >= EXAM_MINIMO;
+
+      container.innerHTML = `
+        <div class="exam-card">
+          <div class="exam-header">
+            <div>
+              <h2 style="margin:0; color:var(--titus-navy);">Seed${examenActivoSeed} Final Exam (Unlock Seed${targetSeedNum})</h2>
+              <p class="resumen-ayuda" style="margin:4px 0 0 0;">
+                15 random questions from ${descripcion} · Minimum score to pass: <strong>${EXAM_MINIMO} / ${EXAM_TOTAL}</strong>.
+              </p>
+            </div>
+            <span class="exam-badge">${seedAprobado(examenActivoSeed) ? "Unlocked ✓" : `Locked · Need ${EXAM_MINIMO}/${EXAM_TOTAL}`}</span>
+          </div>
+
+          ${preguntasExamen.map((q, qIdx) => {
+            const elegida = respuestasExamen[qIdx];
+            return `
+              <div class="quiz-item">
+                <div class="exam-topic">${qIdx + 1}. ${q.tema}</div>
+                <p style="margin:0 0 6px 0;"><strong>${q.pregunta}</strong></p>
+                ${q.opciones.map(op => {
+                  let cls = "option";
+                  if (elegida === op) {
+                    if (examenEnviado) cls += op === q.correcta ? " selected-ok" : " selected-bad";
+                    else cls += " active";
+                  }
+                  return `<button class="${cls}" onclick="seleccionarRespuestaExamen(${qIdx}, '${encodeURIComponent(op)}')">${op}</button>`;
+                }).join("")}
+                ${examenEnviado ? (
+                  elegida === q.correcta
+                    ? `<p class="ok" style="margin:6px 0 0 0;">Correct!</p>`
+                    : `<p class="bad" style="margin:6px 0 0 0;">Incorrect · Correct answer: ${q.correcta}</p>`
+                ) : ""}
+              </div>
+            `;
+          }).join("")}
+
+          <div class="exam-actions">
+            <button class="btn-success" onclick="calificarExamenFinal()">Submit Exam</button>
+            <button class="btn-secondary" onclick="abrirExamen(${examenActivoSeed}, true)">New Random Test</button>
+            <button onclick="cerrarExamenFinal(); seleccionarSeed(${examenActivoSeed - 1});">← Back to Seed${examenActivoSeed}</button>
+            <button class="btn-reset" onclick="resetearBloqueos()">Reset Locks</button>
+            ${aprobado ? `<button class="nav-btn next-seed" onclick="const nextIdx = ${examenActivoSeed}; cerrarExamenFinal(); seleccionarSeed(nextIdx);">Enter Seed${targetSeedNum} →</button>` : ""}
+          </div>
+
+          ${examenEnviado ? `
+            <div class="puntaje-box ${aprobado ? "unlocked" : ""}">
+              <strong>Result: ${correctas} / ${EXAM_TOTAL}</strong> ·
+              ${aprobado
+                ? `Congratulations! You passed Seed${examenActivoSeed} and unlocked Seed${targetSeedNum}.`
+                : `You need at least ${EXAM_MINIMO} correct answers to unlock Seed${targetSeedNum}. Try a new random test!`}
+            </div>
+          ` : ""}
+        </div>
+      `;
     }
 
     function actualizarEstadoSeedsMenu() {
@@ -366,37 +969,124 @@
       `;
     }
 
-    function seleccionarSeed(index) {
-      cerrarExamenFinal();
-      seedActual = index;
-      localStorage.setItem("titusseed_seed", index);
+    function obtenerTextoCompleto(lec) {
+      const editables = lec.tarjetas.filter(t => t.id);
+      return editables.map(t => {
+        const input = document.getElementById("input_" + t.id);
+        const valor = input ? input.value.trim() : (localStorage.getItem("titusseed_" + t.id) || "").trim();
+        let oracion = valor || t.en;
+        if (!/[.!?]$/.test(oracion)) oracion += ".";
+        return oracion;
+      }).join(" ");
+    }
 
-      document.querySelectorAll(".seed-btn").forEach((b, i) => {
-        b.classList.toggle("active", i === index);
-      });
-      actualizarEstadoSeedsMenu();
-      renderLockBanner(index);
+    function actualizarResumen() {
+      const resumenEl = document.getElementById("resumenTexto");
+      if (!resumenEl) return;
+      const lec = curso[seedActual].lecciones[leccionActual];
+      resumenEl.textContent = obtenerTextoCompleto(lec);
+    }
 
-      const seed = curso[index];
-      document.getElementById("subtitulo").textContent = seedDesbloqueado(index)
-        ? seed.descripcion
-        : `${seed.descripcion} · 🔒 Locked preview`;
+    function guardarYActualizar(id, valor) {
+      if (!seedDesbloqueado(seedActual)) return;
+      localStorage.setItem("titusseed_" + id, valor);
+      actualizarResumen();
+      const aviso = document.getElementById("aviso_" + id);
+      if (aviso) {
+        aviso.textContent = "Saved";
+        setTimeout(() => { aviso.textContent = ""; }, 1200);
+      }
+    }
 
-      const menu = document.getElementById("menu");
-      menu.innerHTML = "";
-      seed.lecciones.forEach((l, i) => {
-        const btn = document.createElement("button");
-        btn.textContent = l.titulo;
-        btn.onclick = () => {
-          if (!seedDesbloqueado(seedActual)) return;
-          mostrarLeccion(i);
-        };
-        menu.appendChild(btn);
-      });
+    function escucharOracionCompleta(id, respaldo) {
+      if (!seedDesbloqueado(seedActual)) return;
+      hablar(obtenerObjetivoPersonalInfo(id, respaldo));
+    }
 
-      const leccionGuardada = parseInt(localStorage.getItem("titusseed_leccion") || "0", 10);
-      const indiceValido = leccionGuardada < seed.lecciones.length ? leccionGuardada : 0;
-      mostrarLeccion(indiceValido);
+    function escucharTodoJunto() {
+      if (!seedDesbloqueado(seedActual)) return;
+      const lec = curso[seedActual].lecciones[leccionActual];
+      hablar(obtenerTextoCompleto(lec));
+    }
+
+    function obtenerListaQuizzes(lec) {
+      return lec.quizzes || (lec.quiz ? [lec.quiz] : []);
+    }
+
+    function contarCorrectasActuales() {
+      const lec = curso[seedActual].lecciones[leccionActual];
+      const total = obtenerListaQuizzes(lec).length;
+      let correctas = 0;
+      for (let i = 0; i < total; i++) {
+        if (respuestasLeccion[i] && respuestasLeccion[i].esCorrecta) correctas++;
+      }
+      return { correctas, total };
+    }
+
+    function puedeAvanzar() {
+      const { correctas, total } = contarCorrectasActuales();
+      if (total === 0) return true;
+      return correctas >= MINIMO_CORRECTAS;
+    }
+
+    function actualizarEstadoPuntaje() {
+      const { correctas, total } = contarCorrectasActuales();
+      const puntajeBox = document.getElementById("puntajeBox");
+      const avisoBloqueo = document.getElementById("avisoBloqueo");
+      const nextBtn = document.getElementById("nextBtn");
+
+      if (puntajeBox) {
+        const desbloqueado = correctas >= MINIMO_CORRECTAS;
+        puntajeBox.classList.toggle("unlocked", desbloqueado);
+        puntajeBox.innerHTML = desbloqueado
+          ? `<strong>Score: ${correctas} / ${total}</strong> · Great job! You reached at least ${MINIMO_CORRECTAS} correct answers and can continue.`
+          : `<strong>Score: ${correctas} / ${total}</strong> · You need at least <strong>${MINIMO_CORRECTAS} correct answers</strong> to move to the next step.`;
+      }
+
+      if (nextBtn) {
+        const esUltimoPaso = seedActual === curso.length - 1 && leccionActual === curso[seedActual].lecciones.length - 1;
+        nextBtn.classList.toggle("locked-next", !esUltimoPaso && !puedeAvanzar());
+      }
+
+      if (avisoBloqueo && puedeAvanzar()) avisoBloqueo.textContent = "";
+    }
+
+    function actualizarBotonesNavegacion() {
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const leccionesActuales = curso[seedActual].lecciones;
+
+      if (leccionActual > 0) {
+        prevBtn.disabled = false;
+        prevBtn.textContent = `← ${leccionesActuales[leccionActual - 1].titulo}`;
+      } else if (seedActual > 0 && seedDesbloqueado(seedActual - 1)) {
+        const seedAnterior = curso[seedActual - 1];
+        const ultimaLecAnterior = seedAnterior.lecciones[seedAnterior.lecciones.length - 1];
+        prevBtn.disabled = false;
+        prevBtn.textContent = `← ${seedAnterior.nombre}: ${ultimaLecAnterior.titulo}`;
+      } else {
+        prevBtn.disabled = true;
+        prevBtn.textContent = "← Previous";
+      }
+
+      nextBtn.classList.remove("next-seed");
+      if (leccionActual < leccionesActuales.length - 1) {
+        nextBtn.disabled = false;
+        nextBtn.textContent = `${leccionesActuales[leccionActual + 1].titulo} →`;
+      } else if (seedActual < curso.length - 1) {
+        const siguienteSeed = curso[seedActual + 1];
+        nextBtn.disabled = false;
+        nextBtn.classList.add("next-seed");
+        const examNeeded = !seedAprobado(seedActual + 1);
+        nextBtn.textContent = examNeeded
+          ? `Exam to unlock ${siguienteSeed.nombre} (${EXAM_MINIMO}/${EXAM_TOTAL}) →`
+          : `Next seed: ${siguienteSeed.nombre} →`;
+      } else {
+        nextBtn.disabled = true;
+        nextBtn.textContent = "Completed ✓";
+      }
+
+      actualizarEstadoPuntaje();
     }
 
     function navegarPaso(direccion) {
@@ -438,6 +1128,280 @@
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+
+    function seleccionarSeed(index) {
+      cerrarExamenFinal();
+      seedActual = index;
+      localStorage.setItem("titusseed_seed", index);
+
+      document.querySelectorAll(".seed-btn").forEach((b, i) => {
+        b.classList.toggle("active", i === index);
+      });
+      actualizarEstadoSeedsMenu();
+      renderLockBanner(index);
+
+      const seed = curso[index];
+      document.getElementById("subtitulo").textContent = seedDesbloqueado(index)
+        ? seed.descripcion
+        : `${seed.descripcion} · 🔒 Locked preview`;
+
+      const menu = document.getElementById("menu");
+      menu.innerHTML = "";
+      seed.lecciones.forEach((l, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = l.titulo;
+        btn.onclick = () => {
+          if (!seedDesbloqueado(seedActual)) return;
+          mostrarLeccion(i);
+        };
+        menu.appendChild(btn);
+      });
+
+      const leccionGuardada = parseInt(localStorage.getItem("titusseed_leccion") || "0", 10);
+      const indiceValido = leccionGuardada < seed.lecciones.length ? leccionGuardada : 0;
+      mostrarLeccion(indiceValido);
+    }
+
+    function mostrarLeccion(index) {
+      leccionActual = index;
+      respuestasLeccion = {};
+      localStorage.setItem("titusseed_leccion", index);
+
+      const avisoBloqueo = document.getElementById("avisoBloqueo");
+      if (avisoBloqueo) avisoBloqueo.textContent = "";
+
+      document.querySelectorAll("#menu button").forEach((b, i) => {
+        b.classList.toggle("active", i === index);
+      });
+
+      const lec = curso[seedActual].lecciones[index];
+      const tieneEditables = lec.tarjetas.some(t => t.id);
+      let html = "";
+
+      if (lec.regla) {
+        html += `
+          <div class="regla-box">
+            <h3>${lec.regla.titulo}</h3>
+            <p>${lec.regla.texto}</p>
+            ${lec.regla.cols ? `<div class="grammar-cols">${lec.regla.cols.map(c => `<div class="grammar-col">${c}</div>`).join("")}</div>` : ""}
+          </div>
+        `;
+      }
+
+      if (lec.mostrarTabla1a25) {
+        html += `
+          <div class="card">
+            <h3>Numbers 1 to 25</h3>
+            <p class="resumen-ayuda">Tap <strong>Listen</strong> (English only) or <strong>Record</strong> to check your pronunciation.</p>
+            <div class="numbers-grid">
+              ${NUMEROS_1_A_25.map(item => {
+                const fbId = `fb_num_${item.n}`;
+                const btnId = `btn_num_${item.n}`;
+                return `
+                  <div class="num-item">
+                    <div class="num-top">${item.n}. ${item.en}</div>
+                    <div class="num-es">${item.es}</div>
+                    <div class="num-actions">
+                      <button class="audio-btn" onclick="hablar('${item.en}')">Listen</button>
+                      <button class="mic-btn" id="${btnId}" onclick="grabarPronunciacion('${encodeURIComponent(item.en)}', '${fbId}', '${btnId}')">Record</button>
+                    </div>
+                    <div class="pron-feedback" id="${fbId}"></div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (lec.bloqueVerbos) {
+        const verbosBloque = VERBOS_60.filter(v => v.bloque === lec.bloqueVerbos);
+        html += `
+          <div class="card">
+            <h3>${lec.titulo}</h3>
+            <p class="resumen-ayuda">Listen to <strong>Present</strong> or <strong>Past</strong> (English only) and practice with <strong>Record</strong> or <strong>Record Past</strong>.</p>
+            <div class="verbs-grid">
+              ${verbosBloque.map(v => {
+                const fbPresentId = `fb_verb_pre_${v.n}`;
+                const btnPresentId = `btn_verb_pre_${v.n}`;
+                const fbPastId = `fb_verb_past_${v.n}`;
+                const btnPastId = `btn_verb_past_${v.n}`;
+                const pastAlts = (v.pastTargets || [v.pastAudio]).join("|");
+                const soundBadge = v.regular && v.sound ? `<span class="verb-sound">${v.sound}</span>` : "";
+                return `
+                  <div class="verb-item">
+                    <div class="verb-num">#${v.n} ${v.regular ? "· Regular" : "· Irregular"}</div>
+                    <div class="verb-forms">${v.present} → ${v.past} ${soundBadge}</div>
+                    <div class="verb-es">${v.es}</div>
+                    <div class="verb-actions">
+                      <button class="audio-btn" onclick="hablar('${v.present}')">Present</button>
+                      <button class="audio-btn" onclick="hablar('${v.pastAudio}')">Past</button>
+                      <button class="mic-btn" id="${btnPresentId}" onclick="grabarPronunciacion('${encodeURIComponent(v.present)}', '${fbPresentId}', '${btnPresentId}', '', '', 'Record')">Record</button>
+                      <button class="mic-btn past-mic" id="${btnPastId}" onclick="grabarPronunciacion('${encodeURIComponent(v.pastAudio)}', '${fbPastId}', '${btnPastId}', '', '${encodeURIComponent(pastAlts)}', 'Record Past')">Record Past</button>
+                    </div>
+                    <div class="pron-feedback" id="${fbPresentId}"></div>
+                    <div class="pron-feedback" id="${fbPastId}"></div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (lec.ejemplos) {
+        html += `
+          <div class="card">
+            <h3>Extended Examples (10–12 words)</h3>
+            ${lec.ejemplos.map((ej, eIdx) => {
+              const fbId = `fb_ej_${seedActual}_${index}_${eIdx}`;
+              const btnId = `btn_ej_${seedActual}_${index}_${eIdx}`;
+              return `
+                <div class="example-row">
+                  <div class="example-tag">${ej.tipo} · Verb: ${ej.verb}</div>
+                  <div class="example-en">${ej.en}</div>
+                  <div class="example-es">${ej.es}</div>
+                  <button class="audio-btn" onclick="hablar('${ej.en.replace(/'/g, "\\'")}')">Listen</button>
+                  <button class="mic-btn" id="${btnId}" onclick="grabarPronunciacion('${encodeURIComponent(ej.en)}', '${fbId}', '${btnId}')">Record</button>
+                  <div class="pron-feedback" id="${fbId}"></div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+
+        if (lec.inputId) {
+          const guardado = localStorage.getItem("titusseed_" + lec.inputId) || "";
+          const fbId = `fb_custom_${lec.inputId}`;
+          const btnId = `btn_custom_${lec.inputId}`;
+          html += `
+            <div class="card resumen-box">
+              <h3>Write Your Own Example</h3>
+              <p class="resumen-ayuda">Use verbs from Seed2 and include pronouns, names, professions, or animals.</p>
+              <input type="text" class="oracion-completa" id="input_${lec.inputId}" value="${guardado}" placeholder="${lec.placeholder}" oninput="guardarYActualizar('${lec.inputId}', this.value)" />
+              <button class="audio-btn" onclick="escucharOracionCompleta('${lec.inputId}', 'Practice sentence')">Listen</button>
+              <button class="mic-btn" id="${btnId}" onclick="grabarPronunciacion('Practice sentence', '${fbId}', '${btnId}', '${lec.inputId}')">Record</button>
+              <span class="guardado" id="aviso_${lec.inputId}"></span>
+              <div class="pron-feedback" id="${fbId}"></div>
+            </div>
+          `;
+        }
+      }
+
+      if (!lec.ocultarTarjetas) {
+        html += lec.tarjetas.map((t, tIdx) => {
+          if (t.id) {
+            const valorGuardado = localStorage.getItem("titusseed_" + t.id) || "";
+            const fbId = `fb_input_${t.id}`;
+            const btnId = `btn_input_${t.id}`;
+            return `
+              <div class="card">
+                <div class="word">${t.en}</div>
+                <div class="traduccion">${t.es}</div>
+                <input type="text" class="oracion-completa" id="input_${t.id}" value="${valorGuardado}" placeholder="${t.placeholder}" oninput="guardarYActualizar('${t.id}', this.value)" />
+                <button class="audio-btn" onclick="escucharOracionCompleta('${t.id}', '${t.en}')">Listen to my sentence</button>
+                ${lec.permitirGrabacion ? `
+                  <button class="mic-btn" id="${btnId}" onclick="grabarPronunciacion('${encodeURIComponent(t.en)}', '${fbId}', '${btnId}', '${t.id}')">Record</button>
+                  <div class="pron-feedback" id="${fbId}"></div>
+                ` : ""}
+                <span class="guardado" id="aviso_${t.id}"></span>
+              </div>
+            `;
+          } else {
+            const textoAudio = lec.soloInglesAudio ? (t.hablarTexto || t.en) : `${t.en}. ${t.ej}`;
+            const objetivoGrabacion = t.hablarTexto || t.ej || t.en;
+            const fbId = `fb_card_${seedActual}_${index}_${tIdx}`;
+            const btnId = `btn_card_${seedActual}_${index}_${tIdx}`;
+            return `
+              <div class="card">
+                <div class="word">${t.en}</div>
+                <div class="traduccion">${t.es}</div>
+                <small><i>Example: ${t.ej}</i></small><br>
+                <button class="audio-btn" onclick="hablar('${textoAudio}')">Listen</button>
+                ${lec.permitirGrabacion ? `
+                  <button class="mic-btn" id="${btnId}" onclick="grabarPronunciacion('${encodeURIComponent(objetivoGrabacion)}', '${fbId}', '${btnId}')">Record</button>
+                  <div class="pron-feedback" id="${fbId}"></div>
+                ` : ""}
+              </div>
+            `;
+          }
+        }).join("");
+      }
+
+      if (tieneEditables) {
+        html += `
+          <div class="card resumen-box">
+            <h3>Your complete introduction to practice and memorize</h3>
+            <p class="resumen-ayuda">Listen to the complete example and repeat it out loud.</p>
+            <div class="resumen-texto" id="resumenTexto"></div>
+            <button class="audio-btn" onclick="escucharTodoJunto()">Listen to everything</button>
+          </div>
+        `;
+      }
+
+      const listaQuizzes = obtenerListaQuizzes(lec);
+      if (listaQuizzes.length > 0) {
+        html += `
+          <div class="card">
+            <h3>Quick Practice</h3>
+            ${listaQuizzes.map((q, qIdx) => `
+              <div class="quiz-item" id="quiz_item_${qIdx}">
+                <p>${q.pregunta}</p>
+                ${q.opciones.map((op, opIdx) => `
+                  <button class="option" id="opt_${qIdx}_${opIdx}" onclick="revisar(${qIdx}, ${opIdx}, '${encodeURIComponent(op)}', '${encodeURIComponent(q.correcta)}')">${op}</button>
+                `).join("")}
+                <p id="resultado_${qIdx}"></p>
+              </div>
+            `).join("")}
+            <div class="puntaje-box" id="puntajeBox"></div>
+          </div>
+        `;
+      }
+
+      document.getElementById("contenido").innerHTML = html;
+      if (tieneEditables) actualizarResumen();
+      actualizarBotonesNavegacion();
+    }
+
+    function revisar(qIdx, opIdx, elegidaEncoded, correctaEncoded) {
+      if (!seedDesbloqueado(seedActual)) return;
+      const elegida = decodeURIComponent(elegidaEncoded);
+      const correcta = decodeURIComponent(correctaEncoded);
+      const res = document.getElementById("resultado_" + qIdx);
+      const item = document.getElementById("quiz_item_" + qIdx);
+      if (!res || !item) return;
+
+      item.querySelectorAll(".option").forEach(btn => btn.classList.remove("selected-ok", "selected-bad"));
+      const btnElegido = document.getElementById(`opt_${qIdx}_${opIdx}`);
+      const esCorrecta = elegida === correcta;
+      respuestasLeccion[qIdx] = { elegida, esCorrecta };
+
+      if (esCorrecta) {
+        if (btnElegido) btnElegido.classList.add("selected-ok");
+        res.innerHTML = `<span class="ok">Correct! Well done.</span>`;
+      } else {
+        if (btnElegido) btnElegido.classList.add("selected-bad");
+        res.innerHTML = `<span class="bad">Try again. The correct answer is: ${correcta}</span>`;
+      }
+      actualizarEstadoPuntaje();
+    }
+
+    const seedsMenu = document.getElementById("seedsMenu");
+    curso.forEach((s, i) => {
+      const btn = document.createElement("button");
+      btn.className = "seed-btn";
+      btn.textContent = s.nombre;
+      btn.onclick = () => {
+        localStorage.setItem("titusseed_leccion", "0");
+        seleccionarSeed(i);
+      };
+      seedsMenu.appendChild(btn);
+    });
+
+    actualizarEstadoSeedsMenu();
+    const seedGuardado = parseInt(localStorage.getItem("titusseed_seed") || "0", 10);
+    const seedValido = seedGuardado < curso.length ? seedGuardado : 0;
+    seleccionarSeed(seedValido);
   </script>
 </body>
 </html>
