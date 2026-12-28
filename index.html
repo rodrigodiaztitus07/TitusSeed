@@ -5,7 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TitusSeed - Learn English</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 780px; margin: 20px auto; padding: 15px; background: #f4f6f9; color: #222; }
+    :root {
+      --titus-navy: #004a99;
+      --titus-blue: #0072ce;
+      --titus-blue-soft: #e6f2fc;
+      --seed-green: #39b516;
+      --seed-lime: #65c800;
+      --seed-green-dark: #25850b;
+      --seed-green-soft: #eefae8;
+      --surface-bg: #f3f7fa;
+      --card-bg: #ffffff;
+      --border-soft: #d5e2ec;
+      --text-main: #13293d;
+      --text-muted: #52677a;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 780px;
+      margin: 20px auto;
+      padding: 15px;
+      background: var(--surface-bg);
+      color: var(--text-main);
+    }
 
     /* Banner / Imagen superior */
     .top-banner { text-align: center; margin-bottom: 10px; }
@@ -14,91 +36,133 @@
       width: 260px;
       height: auto;
       border-radius: 12px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 3px 10px rgba(0, 74, 153, 0.12);
       display: inline-block;
     }
 
-    .subtitulo { text-align: center; color: #555; margin-top: 6px; margin-bottom: 18px; font-size: 14px; }
+    .subtitulo { text-align: center; color: var(--text-muted); margin-top: 6px; margin-bottom: 18px; font-size: 14px; }
 
     /* Menú principal de Seeds */
     .seeds-menu { display: flex; gap: 10px; justify-content: center; margin-bottom: 14px; flex-wrap: wrap; }
     .seed-btn {
       padding: 10px 20px;
-      border: 2px solid #1d4ed8;
+      border: 2px solid var(--titus-navy);
       border-radius: 20px;
       cursor: pointer;
-      background: white;
-      color: #1d4ed8;
+      background: var(--card-bg);
+      color: var(--titus-navy);
       font-weight: bold;
       font-size: 15px;
+      transition: all 0.15s ease;
     }
-    .seed-btn.active { background: #1d4ed8; color: white; }
-    .seed-btn.locked-seed { border-style: dashed; opacity: 0.9; }
+    .seed-btn:hover { background: var(--titus-blue-soft); }
+    .seed-btn.active { background: var(--titus-navy); color: white; border-color: var(--titus-navy); }
+    .seed-btn.locked-seed { border-style: dashed; opacity: 0.92; }
 
     /* Pestañas de lecciones */
     .menu { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
-    button { padding: 10px 14px; border: none; border-radius: 6px; cursor: pointer; background: #e2e8f0; font-size: 14px; }
-    button.active { background: #2563eb; color: white; }
+    button {
+      padding: 10px 14px;
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      cursor: pointer;
+      background: #e9f0f6;
+      color: var(--text-main);
+      font-size: 14px;
+      transition: all 0.15s ease;
+    }
+    button:hover { background: #dce8f2; border-color: var(--titus-blue); }
+    button.active { background: var(--titus-blue); color: white; border-color: var(--titus-blue); }
 
     /* Recuadro de regla gramatical */
     .regla-box {
-      background: #e0f2fe;
-      border-left: 5px solid #0284c7;
+      background: var(--titus-blue-soft);
+      border-left: 5px solid var(--titus-blue);
       padding: 14px 18px;
       border-radius: 8px;
       margin-bottom: 18px;
     }
-    .regla-box h3 { margin: 0 0 6px 0; color: #0369a1; font-size: 16px; }
+    .regla-box h3 { margin: 0 0 6px 0; color: var(--titus-navy); font-size: 16px; }
     .regla-box p { margin: 6px 0; font-size: 14px; line-height: 1.5; }
 
-    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 15px; }
-    .word { font-size: 22px; font-weight: bold; }
-    .traduccion { color: #555; margin-bottom: 10px; }
+    .card {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 74, 153, 0.06);
+      border: 1px solid #e6eef5;
+      margin-bottom: 15px;
+    }
+    .word { font-size: 22px; font-weight: bold; color: var(--titus-navy); }
+    .traduccion { color: var(--text-muted); margin-bottom: 10px; }
     .oracion-completa {
       width: 100%;
       box-sizing: border-box;
       padding: 10px 12px;
       font-size: 16px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--border-soft);
       border-radius: 6px;
       margin: 10px 0;
+      color: var(--text-main);
+      background: #fcfefe;
     }
-    .audio-btn { background: #0ea5e9; color: white; margin-top: 6px; }
-    .mic-btn { background: #7c3aed; color: white; margin-top: 6px; margin-left: 6px; }
-    .mic-btn.past-mic { background: #5b21b6; }
-    .mic-btn.recording { background: #dc2626; }
+    .oracion-completa:focus {
+      outline: none;
+      border-color: var(--titus-blue);
+      box-shadow: 0 0 0 3px rgba(0, 114, 206, 0.14);
+    }
+
+    .audio-btn { background: var(--titus-blue); color: white; border-color: var(--titus-blue); margin-top: 6px; }
+    .audio-btn:hover { background: var(--titus-navy); border-color: var(--titus-navy); }
+
+    .mic-btn { background: var(--seed-green); color: white; border-color: var(--seed-green); margin-top: 6px; margin-left: 6px; }
+    .mic-btn:hover { background: var(--seed-green-dark); border-color: var(--seed-green-dark); }
+    .mic-btn.past-mic { background: var(--titus-navy); border-color: var(--titus-navy); }
+    .mic-btn.past-mic:hover { background: #00336b; border-color: #00336b; }
+    .mic-btn.recording { background: #dc2626; border-color: #dc2626; }
     .pron-feedback { margin-top: 6px; font-size: 13px; min-height: 18px; }
 
-    .option { display: block; width: 100%; text-align: left; margin-top: 8px; background: #f1f5f9; }
-    .option.selected-ok { background: #dcfce7; border: 1px solid #16a34a; font-weight: bold; }
-    .option.selected-bad { background: #fee2e2; border: 1px solid #dc2626; }
-    .ok { color: #15803d; font-weight: bold; }
+    .option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin-top: 8px;
+      background: #f5f9fc;
+      border: 1px solid var(--border-soft);
+    }
+    .option:hover { background: var(--titus-blue-soft); border-color: var(--titus-blue); }
+    .option.selected-ok { background: var(--seed-green-soft); border: 1px solid var(--seed-green); color: var(--seed-green-dark); font-weight: bold; }
+    .option.selected-bad { background: #fee2e2; border: 1px solid #dc2626; color: #991b1b; }
+    .ok { color: var(--seed-green-dark); font-weight: bold; }
     .bad { color: #b91c1c; font-weight: bold; }
-    .guardado { font-size: 12px; color: #15803d; margin-left: 8px; }
-    .quiz-item + .quiz-item { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
+    .guardado { font-size: 12px; color: var(--seed-green-dark); margin-left: 8px; font-weight: bold; }
+    .quiz-item + .quiz-item { margin-top: 18px; padding-top: 14px; border-top: 1px solid #e6eef5; }
 
     /* Pantalla independiente de exámenes finales */
     .exam-card {
-      background: #fffbeb;
-      border: 2px solid #f59e0b;
+      background: #f7fcf5;
+      border: 2px solid var(--seed-green);
       border-radius: 12px;
       padding: 24px;
       margin-bottom: 18px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 4px 14px rgba(57, 181, 22, 0.1);
     }
     .exam-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .exam-badge {
-      background: #fef3c7;
-      color: #92400e;
+      background: var(--titus-blue-soft);
+      color: var(--titus-navy);
+      border: 1px solid #b9dcf7;
       font-weight: bold;
       font-size: 12px;
       padding: 4px 10px;
       border-radius: 999px;
     }
-    .exam-topic { font-size: 12px; color: #64748b; font-weight: bold; margin-bottom: 4px; }
+    .exam-topic { font-size: 12px; color: var(--titus-blue); font-weight: bold; margin-bottom: 4px; }
     .exam-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
-    .btn-secondary { background: #475569; color: white; font-weight: bold; }
-    .btn-success { background: #16a34a; color: white; font-weight: bold; }
+    .btn-secondary { background: var(--titus-navy); color: white; border-color: var(--titus-navy); font-weight: bold; }
+    .btn-secondary:hover { background: #00336b; }
+    .btn-success { background: var(--seed-green); color: white; border-color: var(--seed-green); font-weight: bold; }
+    .btn-success:hover { background: var(--seed-green-dark); }
 
     /* Cuadrícula 1-25 en Numbers */
     .numbers-grid {
@@ -108,13 +172,13 @@
       margin-top: 12px;
     }
     .num-item {
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border-soft);
       border-radius: 8px;
       padding: 10px 12px;
-      background: #f8fafc;
+      background: #f9fcff;
     }
-    .num-top { font-weight: bold; font-size: 15px; color: #0f172a; }
-    .num-es { font-size: 12px; color: #64748b; margin-bottom: 6px; }
+    .num-top { font-weight: bold; font-size: 15px; color: var(--titus-navy); }
+    .num-es { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
     .num-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .num-actions button { padding: 6px 10px; font-size: 12px; margin: 0; }
 
@@ -125,61 +189,74 @@
       gap: 12px;
       margin-top: 12px;
     }
-    .verb-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; background: #f8fafc; }
-    .verb-num { font-size: 12px; color: #1d4ed8; font-weight: bold; }
-    .verb-forms { font-size: 15px; font-weight: bold; color: #0f172a; margin: 2px 0; }
+    .verb-item { border: 1px solid var(--border-soft); border-radius: 10px; padding: 12px; background: #f9fcff; }
+    .verb-num { font-size: 12px; color: var(--titus-blue); font-weight: bold; }
+    .verb-forms { font-size: 15px; font-weight: bold; color: var(--titus-navy); margin: 2px 0; }
     .verb-sound {
       display: inline-block;
       font-size: 11px;
-      background: #dbeafe;
-      color: #1e40af;
+      background: var(--seed-green-soft);
+      color: var(--seed-green-dark);
+      border: 1px solid #bce8a8;
       padding: 2px 7px;
       border-radius: 999px;
       margin-left: 4px;
       font-weight: bold;
     }
-    .verb-es { font-size: 13px; color: #475569; margin-bottom: 8px; }
+    .verb-es { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
     .verb-actions { display: flex; gap: 5px; flex-wrap: wrap; }
     .verb-actions button { padding: 6px 9px; font-size: 12px; margin: 0; }
 
     /* Bloques interactivos de Seed3 */
-    .example-row { padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; margin-bottom: 10px; }
-    .example-tag { font-size: 12px; font-weight: bold; color: #0369a1; text-transform: uppercase; margin-bottom: 4px; }
-    .example-en { font-size: 15px; font-weight: bold; color: #0f172a; }
-    .example-es { font-size: 13px; color: #475569; margin: 3px 0 8px 0; }
+    .example-row { padding: 12px; border: 1px solid var(--border-soft); border-radius: 8px; background: #f9fcff; margin-bottom: 10px; }
+    .example-tag { font-size: 12px; font-weight: bold; color: var(--titus-blue); text-transform: uppercase; margin-bottom: 4px; }
+    .example-en { font-size: 15px; font-weight: bold; color: var(--titus-navy); }
+    .example-es { font-size: 13px; color: var(--text-muted); margin: 3px 0 8px 0; }
     .grammar-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
-    .grammar-col { background: white; border: 1px solid #bae6fd; border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+    .grammar-col { background: white; border: 1px solid #b9dcf7; border-radius: 8px; padding: 10px 12px; font-size: 13px; }
 
     .puntaje-box {
       margin-top: 16px;
       padding: 12px 14px;
       border-radius: 8px;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
+      background: var(--titus-blue-soft);
+      border: 1px solid #b9dcf7;
+      color: var(--titus-navy);
       font-size: 14px;
     }
-    .puntaje-box.unlocked { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .puntaje-box.unlocked { background: var(--seed-green-soft); border-color: #9be07d; color: var(--seed-green-dark); }
 
     /* Cuadro de repaso completo para memorizar */
-    .resumen-box { background: #eff6ff; border: 1px solid #bfdbfe; border-left: 5px solid #1d4ed8; }
+    .resumen-box { background: #f4f9ff; border: 1px solid #c2dcf5; border-left: 5px solid var(--titus-navy); }
     .resumen-texto {
-      background: #f8fafc;
-      border: 1px dashed #94a3b8;
+      background: white;
+      border: 1px dashed var(--titus-blue);
       border-radius: 8px;
       padding: 14px;
       font-size: 17px;
       line-height: 1.6;
       margin: 12px 0;
-      color: #0f172a;
+      color: var(--text-main);
     }
-    .resumen-ayuda { font-size: 13px; color: #475569; margin: 0 0 10px 0; }
+    .resumen-ayuda { font-size: 13px; color: var(--text-muted); margin: 0 0 10px 0; }
 
     /* Botones de navegación inferior entre lecciones / Seeds */
     .lesson-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; gap: 10px; flex-wrap: wrap; }
-    .nav-btn { padding: 12px 18px; border-radius: 8px; font-size: 14px; font-weight: bold; background: #1d4ed8; color: white; border: none; cursor: pointer; }
-    .nav-btn.next-seed { background: #16a34a; }
-    .nav-btn.locked-next { background: #94a3b8; color: #f8fafc; }
-    .nav-btn:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+    .nav-btn {
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      background: var(--titus-navy);
+      color: white;
+      border: 1px solid var(--titus-navy);
+      cursor: pointer;
+    }
+    .nav-btn:hover:not(:disabled) { background: #00336b; }
+    .nav-btn.next-seed { background: var(--seed-green); border-color: var(--seed-green); }
+    .nav-btn.next-seed:hover:not(:disabled) { background: var(--seed-green-dark); }
+    .nav-btn.locked-next { background: #7b93a8; border-color: #7b93a8; color: #f8fafc; }
+    .nav-btn:disabled { background: #cbd5e1; border-color: #cbd5e1; color: #64748b; cursor: not-allowed; }
     .aviso-bloqueo { width: 100%; margin-top: 8px; font-size: 13px; color: #b91c1c; font-weight: bold; }
 
     .hidden { display: none !important; }
@@ -765,7 +842,7 @@
         <div class="exam-card">
           <div class="exam-header">
             <div>
-              <h2 style="margin:0; color:#92400e;">Seed${examenActivoSeed} Final Exam (Unlock Seed${targetSeedNum})</h2>
+              <h2 style="margin:0; color:var(--titus-navy);">Seed${examenActivoSeed} Final Exam (Unlock Seed${targetSeedNum})</h2>
               <p class="resumen-ayuda" style="margin:4px 0 0 0;">
                 15 random questions from ${descripcion} · Minimum score to pass: <strong>${EXAM_MINIMO} / ${EXAM_TOTAL}</strong>.
               </p>
@@ -1229,4 +1306,47 @@
 
       document.getElementById("contenido").innerHTML = html;
       if (tieneEditables) actualizarResumen();
-      actualizarBotonesNave
+      actualizarBotonesNavegacion();
+    }
+
+    function revisar(qIdx, opIdx, elegidaEncoded, correctaEncoded) {
+      const elegida = decodeURIComponent(elegidaEncoded);
+      const correcta = decodeURIComponent(correctaEncoded);
+      const res = document.getElementById("resultado_" + qIdx);
+      const item = document.getElementById("quiz_item_" + qIdx);
+      if (!res || !item) return;
+
+      item.querySelectorAll(".option").forEach(btn => btn.classList.remove("selected-ok", "selected-bad"));
+      const btnElegido = document.getElementById(`opt_${qIdx}_${opIdx}`);
+      const esCorrecta = elegida === correcta;
+      respuestasLeccion[qIdx] = { elegida, esCorrecta };
+
+      if (esCorrecta) {
+        if (btnElegido) btnElegido.classList.add("selected-ok");
+        res.innerHTML = `<span class="ok">Correct! Well done.</span>`;
+      } else {
+        if (btnElegido) btnElegido.classList.add("selected-bad");
+        res.innerHTML = `<span class="bad">Try again. The correct answer is: ${correcta}</span>`;
+      }
+      actualizarEstadoPuntaje();
+    }
+
+    const seedsMenu = document.getElementById("seedsMenu");
+    curso.forEach((s, i) => {
+      const btn = document.createElement("button");
+      btn.className = "seed-btn";
+      btn.textContent = s.nombre;
+      btn.onclick = () => {
+        localStorage.setItem("titusseed_leccion", "0");
+        seleccionarSeed(i);
+      };
+      seedsMenu.appendChild(btn);
+    });
+
+    actualizarEstadoSeedsMenu();
+    const seedGuardado = parseInt(localStorage.getItem("titusseed_seed") || "0", 10);
+    const seedValido = seedGuardado < curso.length ? seedGuardado : 0;
+    seleccionarSeed(seedValido, true);
+  </script>
+</body>
+</html>
