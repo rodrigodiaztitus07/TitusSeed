@@ -929,18 +929,18 @@
     function actualizarEstadoSeedsMenu() {
       const s1 = seedAprobado(1);
       const s2 = seedAprobado(2);
-      document.querySelectorAll(".seed-btn").forEach((btn, idx) => {
-        if (idx === 1) {
-          btn.classList.toggle("locked-seed", !s1);
-          btn.setAttribute("aria-disabled", String(!s1));
-          btn.textContent = s1 ? "Seed2" : "Seed2 🔒";
-        } else if (idx === 2) {
-          const ok = s1 && s2;
-          btn.classList.toggle("locked-seed", !ok);
-          btn.setAttribute("aria-disabled", String(!ok));
-          btn.textContent = ok ? "Seed3" : "Seed3 🔒";
-        }
-      });
+      const btns = document.querySelectorAll("#seedsMenu .seed-btn");
+      if (btns[1]) {
+        btns[1].classList.toggle("locked-seed", !s1);
+        btns[1].setAttribute("aria-disabled", String(!s1));
+        btns[1].textContent = s1 ? "Seed2" : "Seed2 🔒";
+      }
+      if (btns[2]) {
+        const ok = s1 && s2;
+        btns[2].classList.toggle("locked-seed", !ok);
+        btns[2].setAttribute("aria-disabled", String(!ok));
+        btns[2].textContent = ok ? "Seed3" : "Seed3 🔒";
+      }
     }
 
     function renderLockBanner(index) {
