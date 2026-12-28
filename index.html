@@ -234,6 +234,7 @@
         lecciones: [
           {
             titulo: "1. Personal Information",
+            permitirGrabacion: true,
             tarjetas: [
               {
                 id: "intro_nombre",
@@ -285,6 +286,7 @@
           },
           {
             titulo: "2. Hobbies",
+            permitirGrabacion: true,
             regla: {
               titulo: "Grammar Tip: I + like / love / enjoy + verb with -ING",
               texto: "When you talk about your hobbies with <strong>I like</strong>, <strong>I love</strong>, or <strong>I enjoy</strong>, add <strong>-ING</strong> to the next verb.<br><em>Examples:</em> I <strong>like reading</strong> books · I <strong>love listening</strong> to music · I <strong>enjoy watching</strong> movies."
@@ -387,14 +389,10 @@
           {
             titulo: "5. Numbers",
             mostrarTabla1a25: true,
+            ocultarTarjetas: true,
             soloInglesAudio: true,
             permitirGrabacion: true,
-            tarjetas: [
-              { en: "One (1)", es: "Uno", hablarTexto: "one", ej: "I have one phone." },
-              { en: "Two (2)", es: "Dos", hablarTexto: "two", ej: "I have two cups of coffee." },
-              { en: "Five (5)", es: "Cinco", hablarTexto: "five", ej: "I study five days a week." },
-              { en: "Ten (10)", es: "Diez", hablarTexto: "ten", ej: "I read ten pages a night." }
-            ],
+            tarjetas: [],
             quizzes: [
               {
                 pregunta: "1. How do you write the number 5 in English?",
@@ -426,6 +424,7 @@
         lecciones: [
           {
             titulo: "1. Personal Information",
+            permitirGrabacion: true,
             tarjetas: [
               {
                 id: "seed2_intro_rutina",
@@ -465,6 +464,7 @@
           },
           {
             titulo: "2. Hobbies",
+            permitirGrabacion: true,
             regla: {
               titulo: "Grammar Tip: I + like / love / enjoy + verb with -ING",
               texto: "When you talk about your hobbies with <strong>I like</strong>, <strong>I love</strong>, or <strong>I enjoy</strong>, add <strong>-ING</strong> to the next verb.<br><em>Examples:</em> I <strong>like reading</strong> books · I <strong>love listening</strong> to music · I <strong>enjoy watching</strong> movies."
@@ -594,6 +594,7 @@
         lecciones: [
           {
             titulo: "1. Personal Information",
+            permitirGrabacion: true,
             tarjetas: [
               {
                 id: "seed3_intro_plan",
@@ -627,6 +628,7 @@
           },
           {
             titulo: "2. Hobbies",
+            permitirGrabacion: true,
             regla: {
               titulo: "Grammar Tip: I + like / love / enjoy + verb with -ING",
               texto: "When you talk about your hobbies with <strong>I like</strong>, <strong>I love</strong>, or <strong>I enjoy</strong>, add <strong>-ING</strong> to the next verb.<br><em>Examples:</em> I <strong>like reading</strong> books · I <strong>love listening</strong> to music · I <strong>enjoy watching</strong> movies."
@@ -773,8 +775,18 @@
         .trim();
     }
 
-    function grabarPronunciacion(objetivoEncoded, feedbackId, btnId) {
-      const objetivo = decodeURIComponent(objetivoEncoded);
+    function obtenerObjetivoPersonalInfo(id, respaldo) {
+      const input = document.getElementById("input_" + id);
+      const escrito = input ? input.value.trim() : (localStorage.getItem("titusseed_" + id) || "").trim();
+      return escrito || respaldo;
+    }
+
+    function grabarPronunciacion(objetivoEncoded, feedbackId, btnId, inputId = "") {
+      let objetivo = decodeURIComponent(objetivoEncoded);
+      if (inputId) {
+        objetivo = obtenerObjetivoPersonalInfo(inputId, objetivo);
+      }
+
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       const feedbackEl = document.getElementById(feedbackId);
       const btnEl = document.getElementById(btnId);
@@ -869,8 +881,7 @@
     }
 
     function escucharOracionCompleta(id, respaldo) {
-      const input = document.getElementById("input_" + id);
-      const texto = input.value.trim() || respaldo;
+      const texto = obtenerObjetivoPersonalInfo(id, respaldo);
       hablar(texto);
     }
 
@@ -912,8 +923,8 @@
         const desbloqueado = correctas >= MINIMO_CORRECTAS;
         puntajeBox.classList.toggle("unlocked", desbloqueado);
         puntajeBox.innerHTML = desbloqueado
-          ? `<strong>Score: ${correctas} /${total}</strong> · Great job! You reached at least ${MINIMO_CORRECTAS} correct answers and can continue.`
-          : `<strong>Score: ${correctas} /${total}</strong> · You need at least <strong>${MINIMO_CORRECTAS} correct answers</strong> to move to the next step.`;
+          ? `<strong>Score: ${correctas} / ${total}</strong> · Great job! You reached at least ${MINIMO_CORRECTAS} correct answers and can continue.`
+          : `<strong>Score: ${correctas} / ${total}</strong> · You need at least <strong>${MINIMO_CORRECTAS} correct answers</strong> to move to the next step.`;
       }
 
       if (nextBtn) {
@@ -933,7 +944,21 @@
 
       if (leccionActual > 0) {
         prevBtn.disabled = false;
-        prevBtn.textContent = `← ${leccionesActuales[leccionActual - 1].titulo}`; } else if (seedActual > 0) { const seedAnterior = curso[seedActual - 1]; const ultimaLecAnterior = seedAnterior.lecciones[seedAnterior.lecciones.length - 1]; prevBtn.disabled = false; prevBtn.textContent = `← ${seedAnterior.nombre}: ${ultimaLecAnterior.titulo}`; } else { prevBtn.disabled = true; prevBtn.textContent = "← Previous"; }  nextBtn.classList.remove("next-seed"); if (leccionActual < leccionesActuales.length - 1) { nextBtn.disabled = false; nextBtn.textContent = `${leccionesActuales[leccionActual + 1].titulo} →`;
+        prevBtn.textContent = `← ${leccionesActuales[leccionActual - 1].titulo}`;
+      } else if (seedActual > 0) {
+        const seedAnterior = curso[seedActual - 1];
+        const ultimaLecAnterior = seedAnterior.lecciones[seedAnterior.lecciones.length - 1];
+        prevBtn.disabled = false;
+        prevBtn.textContent = `← ${seedAnterior.nombre}: ${ultimaLecAnterior.titulo}`;
+      } else {
+        prevBtn.disabled = true;
+        prevBtn.textContent = "← Previous";
+      }
+
+      nextBtn.classList.remove("next-seed");
+      if (leccionActual < leccionesActuales.length - 1) {
+        nextBtn.disabled = false;
+        nextBtn.textContent = `${leccionesActuales[leccionActual + 1].titulo} →`;
       } else if (seedActual < curso.length - 1) {
         const siguienteSeed = curso[seedActual + 1];
         nextBtn.disabled = false;
@@ -955,4 +980,236 @@
         if (!puedeAvanzar()) {
           const { correctas } = contarCorrectasActuales();
           if (avisoBloqueo) {
-            avisoBloqueo.textContent = `You have ${correctas}/${MINIMO_CORRECTAS} required correct answers. Answer at least ${MINIMO
+            avisoBloqueo.textContent = `You have ${correctas}/${MINIMO_CORRECTAS} required correct answers. Answer at least ${MINIMO_CORRECTAS} correctly to continue.`;
+          }
+          return;
+        }
+
+        if (leccionActual < leccionesActuales.length - 1) {
+          mostrarLeccion(leccionActual + 1);
+        } else if (seedActual < curso.length - 1) {
+          localStorage.setItem("titusseed_leccion", "0");
+          seleccionarSeed(seedActual + 1);
+        }
+      } else if (direccion === -1) {
+        if (leccionActual > 0) {
+          mostrarLeccion(leccionActual - 1);
+        } else if (seedActual > 0) {
+          const seedAnterior = curso[seedActual - 1];
+          const ultimaIdx = seedAnterior.lecciones.length - 1;
+          localStorage.setItem("titusseed_leccion", String(ultimaIdx));
+          seleccionarSeed(seedActual - 1);
+        }
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function seleccionarSeed(index) {
+      seedActual = index;
+      localStorage.setItem("titusseed_seed", index);
+
+      document.querySelectorAll(".seed-btn").forEach((b, i) => {
+        b.classList.toggle("active", i === index);
+      });
+
+      const seed = curso[index];
+      document.getElementById("subtitulo").textContent = seed.descripcion;
+
+      const menu = document.getElementById("menu");
+      menu.innerHTML = "";
+      seed.lecciones.forEach((l, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = l.titulo;
+        btn.onclick = () => mostrarLeccion(i);
+        menu.appendChild(btn);
+      });
+
+      const leccionGuardada = parseInt(localStorage.getItem("titusseed_leccion") || "0", 10);
+      const indiceValido = leccionGuardada < seed.lecciones.length ? leccionGuardada : 0;
+      mostrarLeccion(indiceValido);
+    }
+
+    function mostrarLeccion(index) {
+      leccionActual = index;
+      respuestasLeccion = {};
+      localStorage.setItem("titusseed_leccion", index);
+
+      const avisoBloqueo = document.getElementById("avisoBloqueo");
+      if (avisoBloqueo) avisoBloqueo.textContent = "";
+
+      document.querySelectorAll("#menu button").forEach((b, i) => {
+        b.classList.toggle("active", i === index);
+      });
+
+      const lec = curso[seedActual].lecciones[index];
+      const tieneEditables = lec.tarjetas.some(t => t.id);
+      let html = "";
+
+      if (lec.regla) {
+        html += `
+          <div class="regla-box">
+            <h3>${lec.regla.titulo}</h3>
+            <p>${lec.regla.texto}</p>
+          </div>
+        `;
+      }
+
+      if (lec.mostrarTabla1a25) {
+        html += `
+          <div class="card">
+            <h3>Numbers 1 to 25</h3>
+            <p class="resumen-ayuda">Tap <strong>Listen</strong> (English only) or <strong>Record</strong> to check your pronunciation.</p>
+            <div class="numbers-grid">
+              ${NUMEROS_1_A_25.map(item => {
+                const fbId = `fb_num_${item.n}`;
+                const btnId = `btn_num_${item.n}`;
+                return `
+                  <div class="num-item">
+                    <div class="num-top">${item.n}. ${item.en}</div>
+                    <div class="num-es">${item.es}</div>
+                    <div class="num-actions">
+                      <button class="audio-btn" onclick="hablar('${item.en}')">Listen</button>
+                      <button class="mic-btn" id="${btnId}" onclick="grabarPronunciacion('${encodeURIComponent(item.en)}', '${fbId}', '${btnId}')">Record</button>
+                    </div>
+                    <div class="pron-feedback" id="${fbId}"></div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (!lec.ocultarTarjetas) {
+        html += lec.tarjetas.map((t, tIdx) => {
+          if (t.id) {
+            const valorGuardado = localStorage.getItem("titusseed_" + t.id) || "";
+            const fbId = `fb_input_${t.id}`;
+            const btnId = `btn_input_${t.id}`;
+            return `
+              <div class="card">
+                <div class="word">${t.en}</div>
+                <div class="traduccion">${t.es}</div>
+                <input
+                  type="text"
+                  class="oracion-completa"
+                  id="input_${t.id}"
+                  value="${valorGuardado}"
+                  placeholder="${t.placeholder}"
+                  oninput="guardarYActualizar('${t.id}', this.value)"
+                />
+                <button class="audio-btn" onclick="escucharOracionCompleta('${t.id}', '${t.en}')">
+                  Listen to my sentence
+                </button>
+                ${lec.permitirGrabacion ? `
+                  <button class="mic-btn" id="${btnId}" onclick="grabarPronunciacion('${encodeURIComponent(t.en)}', '${fbId}', '${btnId}', '${t.id}')">Record</button>
+                  <div class="pron-feedback" id="${fbId}"></div>
+                ` : ""}
+                <span class="guardado" id="aviso_${t.id}"></span>
+              </div>
+            `;
+          } else {
+            const textoAudio = lec.soloInglesAudio ? (t.hablarTexto || t.en) : `${t.en}. ${t.ej}`;
+            const objetivoGrabacion = t.hablarTexto || t.ej || t.en;
+            const fbId = `fb_card_${seedActual}_${index}_${tIdx}`;
+            const btnId = `btn_card_${seedActual}_${index}_${tIdx}`;
+            return `
+              <div class="card">
+                <div class="word">${t.en}</div>
+                <div class="traduccion">${t.es}</div>
+                <small><i>Example: ${t.ej}</i></small><br>
+                <button class="audio-btn" onclick="hablar('${textoAudio}')">Listen</button>
+                ${lec.permitirGrabacion ? `
+                  <button class="mic-btn" id="${btnId}" onclick="grabarPronunciacion('${encodeURIComponent(objetivoGrabacion)}', '${fbId}', '${btnId}')">Record</button>
+                  <div class="pron-feedback" id="${fbId}"></div>
+                ` : ""}
+              </div>
+            `;
+          }
+        }).join("");
+      }
+
+      if (tieneEditables) {
+        html += `
+          <div class="card resumen-box">
+            <h3>Your complete introduction to practice and memorize</h3>
+            <p class="resumen-ayuda">Listen to the complete example and repeat it out loud.</p>
+            <div class="resumen-texto" id="resumenTexto"></div>
+            <button class="audio-btn" onclick="escucharTodoJunto()">Listen to everything</button>
+          </div>
+        `;
+      }
+
+      const listaQuizzes = obtenerListaQuizzes(lec);
+      if (listaQuizzes.length > 0) {
+        html += `
+          <div class="card">
+            <h3>Quick Practice</h3>
+            ${listaQuizzes.map((q, qIdx) => `
+              <div class="quiz-item" id="quiz_item_${qIdx}">
+                <p>${q.pregunta}</p>
+                ${q.opciones.map((op, opIdx) => `
+                  <button class="option" id="opt_${qIdx}_${opIdx}" onclick="revisar(${qIdx}, ${opIdx}, '${encodeURIComponent(op)}', '${encodeURIComponent(q.correcta)}')">${op}</button>
+                `).join("")}
+                <p id="resultado_${qIdx}"></p>
+              </div>
+            `).join("")}
+            <div class="puntaje-box" id="puntajeBox"></div>
+          </div>
+        `;
+      }
+
+      document.getElementById("contenido").innerHTML = html;
+
+      if (tieneEditables) {
+        actualizarResumen();
+      }
+
+      actualizarBotonesNavegacion();
+    }
+
+    function revisar(qIdx, opIdx, elegidaEncoded, correctaEncoded) {
+      const elegida = decodeURIComponent(elegidaEncoded);
+      const correcta = decodeURIComponent(correctaEncoded);
+      const res = document.getElementById("resultado_" + qIdx);
+      const item = document.getElementById("quiz_item_" + qIdx);
+      if (!res || !item) return;
+
+      item.querySelectorAll(".option").forEach(btn => {
+        btn.classList.remove("selected-ok", "selected-bad");
+      });
+
+      const btnElegido = document.getElementById(`opt_${qIdx}_${opIdx}`);
+      const esCorrecta = elegida === correcta;
+      respuestasLeccion[qIdx] = { elegida, esCorrecta };
+
+      if (esCorrecta) {
+        if (btnElegido) btnElegido.classList.add("selected-ok");
+        res.innerHTML = `<span class="ok">Correct! Well done.</span>`;
+      } else {
+        if (btnElegido) btnElegido.classList.add("selected-bad");
+        res.innerHTML = `<span class="bad">Try again. The correct answer is: ${correcta}</span>`;
+      }
+
+      actualizarEstadoPuntaje();
+    }
+
+    const seedsMenu = document.getElementById("seedsMenu");
+    curso.forEach((s, i) => {
+      const btn = document.createElement("button");
+      btn.className = "seed-btn";
+      btn.textContent = s.nombre;
+      btn.onclick = () => {
+        localStorage.setItem("titusseed_leccion", "0");
+        seleccionarSeed(i);
+      };
+      seedsMenu.appendChild(btn);
+    });
+
+    const seedGuardado = parseInt(localStorage.getItem("titusseed_seed") || "0", 10);
+    const seedValido = seedGuardado < curso.length ? seedGuardado : 0;
+    seleccionarSeed(seedValido);
+  </script>
+</body>
+</html>
